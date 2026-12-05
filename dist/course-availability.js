@@ -1,9 +1,9 @@
-import { canPlace } from "./course-placement.js";
-import { followsSeason } from "./term-sequence.js";
+import { canPlace, termLoadIssues } from "./course-placement.js";
+import institution from "./institution.json" with { type: "json" };
 import {
   DATA,
   coursesFor,
-  limits,
+  termLimits,
   termOrder,
   label,
   isFieldwork,
@@ -289,13 +289,25 @@ export function analyzeCourseAvailability(
     ),
     currentIds = plan.terms.find((t) => t.id === currentTerm)?.courses || [],
     current = courses.filter((c) => currentIds.includes(c.id)),
-    cap = limits(plan.profile, term.season === "Summer");
+    cap = termLimits(plan.profile, term, scheduling);
+  const registrations = (scheduling.currentRegistrations || [])
+    .filter((r) => r.termId === term.id)
+    .map((r) => DATA.courses[r.courseCode])
+    .filter(Boolean);
   const internshipOnly =
     term.season === "Summer" &&
     (plan.terms.find((t) => t.id === currentTerm)?.internshipOnly ||
       current.some(isFieldwork) ||
-      (term.year === plan.profile.startYear + 3 &&
+      (term.year ===
+        plan.profile.startYear + institution.internshipYearOffset &&
         courses.some((c) => isFieldwork(c) && !done.has(c.code))));
+  const placement = {
+    term,
+    previous: earlierTerms.at(-1),
+    internshipOnly,
+    internshipYear: plan.profile.startYear + institution.internshipYearOffset,
+    summerClassroom: plan.profile.summers,
+  };
   const affected = courses
     .filter(
       (c) =>
@@ -357,8 +369,8 @@ export function analyzeCourseAvailability(
                     done,
                     credits,
                     same: other.map((x) => x.code),
+                    placement: { ...placement, offering: availability },
                   }).reasons;
-                if (!availability.allowed) blockedBy.push(availability.reason);
                 if (option.unresolved)
                   blockedBy.push(
                     "The course credits or registration identity still need confirmation",
@@ -370,48 +382,14 @@ export function analyzeCourseAvailability(
                   blockedBy.push(
                     "Already counted toward another requirement or prior credit",
                   );
-                if (
-                  option.offeredTerms &&
-                  !option.offeredTerms.includes(term.season)
-                )
-                  blockedBy.push(
-                    "Source-based placement: " +
-                      option.offeredTerms.join(" / "),
-                  );
-                if (internshipOnly && !isFieldwork(option))
-                  blockedBy.push(
-                    "This semester is reserved for internship fieldwork",
-                  );
-                if (
-                  term.season === "Summer" &&
-                  !plan.profile.summers &&
-                  !isFieldwork(option)
-                )
-                  blockedBy.push(
-                    "Summer classroom study is disabled in this plan",
-                  );
-                const previous = earlierTerms.at(-1);
-                if (
-                  (option.rule.previousId &&
-                    !previous?.courses.includes(option.rule.previousId)) ||
-                  !followsSeason(option.rule.previousSeason, previous, term)
-                )
-                  blockedBy.push(
-                    "The required consecutive registration sequence is not satisfied",
-                  );
-                const load =
-                    other.reduce((n, x) => n + x.loadCredits, 0) +
-                    option.loadCredits,
-                  count =
-                    other.filter((x) => x.loadCredits > 0).length +
-                    (option.loadCredits > 0 ? 1 : 0);
-                if (load > cap.credits || count > cap.count)
-                  blockedBy.push("Exceeds the selected semester workload");
-                if (
-                  term.season === "Summer" &&
-                  [...other, option].filter((x) => x.lab).length > 1
-                )
-                  blockedBy.push("Summer laboratory limit");
+                blockedBy.push(
+                  ...termLoadIssues(
+                    term,
+                    cap,
+                    [...other, option],
+                    registrations,
+                  ),
+                );
                 return {
                   courseCode: o.code,
                   title: option.title,
@@ -448,9 +426,7 @@ export function analyzeCourseAvailability(
     });
   const affectedIds = new Set(affected.map((c) => c.requirementId)),
     keep = current.filter((c) => !affectedIds.has(c.id)),
-    same = keep.map((c) => c.code),
-    freeCount = cap.count - keep.filter((c) => c.loadCredits > 0).length,
-    freeCredits = cap.credits - keep.reduce((n, c) => n + c.loadCredits, 0);
+    same = keep.map((c) => c.code);
   const fillers = courses
     .filter(
       (c) =>
@@ -465,17 +441,15 @@ export function analyzeCourseAvailability(
     )
     .flatMap((c) => {
       const availability = courseAvailability(c.code, currentTerm, scheduling),
-        blocked = canPlace(c, { done, credits, same }).reasons;
+        blocked = canPlace(c, {
+          done,
+          credits,
+          same,
+          placement: { ...placement, offering: availability },
+        }).reasons;
       if (
-        !availability.allowed ||
         blocked.length ||
-        (c.offeredTerms && !c.offeredTerms.includes(term.season)) ||
-        c.loadCredits > freeCredits ||
-        (c.loadCredits > 0 && freeCount < 1) ||
-        c.rule.previousId ||
-        c.rule.previousSeason ||
-        (term.season === "Summer" &&
-          [...keep, c].filter((x) => x.lab).length > 1)
+        termLoadIssues(term, cap, [...keep, c], registrations).length
       )
         return [];
       if (isFieldwork(c)) return [];

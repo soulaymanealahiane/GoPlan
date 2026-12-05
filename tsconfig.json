@@ -1,6 +1,8 @@
 {
   "compilerOptions": {
     "allowJs": true,
+    "resolveJsonModule": true,
+    "module": "NodeNext",
     "checkJs": true,
     "noEmit": true,
     "strict": true,
@@ -8,6 +10,8 @@
     "skipLibCheck": true
   },
   "include": [
-    "dist/term-sequence.js", "dist/course-placement.js", "dist/academic-types.d.ts"
+    "dist/term-sequence.js",
+    "dist/course-placement.js",
+    "dist/academic-types.d.ts"
   ]
 }

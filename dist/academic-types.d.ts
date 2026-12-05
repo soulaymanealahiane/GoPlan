@@ -5,6 +5,7 @@ export interface Rule {
   minCredits: number;
   minProgramCourses?: number;
   programCourseCodes?: string[];
+  finalTerm?: boolean;
   previousId?: string;
   previousSeason?: string;
 }
@@ -15,12 +16,15 @@ export interface Course {
   rule: Rule;
   credits: number;
   loadCredits: number;
+  offeredTerms?: string[];
+  lab?: boolean;
 }
 export interface Term {
   id: string;
   season: string;
   year: number;
   courses: string[];
+  lc?: boolean;
 }
 export interface Profile {
   program: string;

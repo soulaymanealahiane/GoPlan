@@ -30,3 +30,5 @@ Before enabling roster access, provision GOPLAN_ROSTER_HMAC_KEY with a random se
 Configure a Turnstile widget for each live sign-in hostname and set TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY together. Configuring only one disables verification-code delivery until the pair is complete.
 
 Confirm applicable CNDP formalities, processing locations and transfer basis with the university privacy officer before enabling a roster pilot. Preserve historical feedback under the existing retention policy. Remove retired feedback tables only after the data owner confirms retention has expired and the reviewed-corrections reader has been retired.
+
+The academic build starts from `data/academic/catalogue.json` and applies reviewed corrections before calculating its content version. Use `pnpm build:opportunities` to regenerate the evidence module from `data/guidance/opportunities.json`. The older opportunity inputs preserve provenance and regression fixtures.

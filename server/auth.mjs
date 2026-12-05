@@ -56,6 +56,8 @@ export async function authEndpoint(request,env,options={}){
   if(!await emailAllowed(email,env))fail('This email does not have access to this university’s GoPlan. Contact your university to confirm eligibility.',403);
   const fetcher=options.authFetcher||fetch;
   if(url.pathname.endsWith('/send')){
+   const blockedDomains=String(env.GOPLAN_BLOCKED_SIGNUP_DOMAINS||'').toLowerCase().split(',').map(domain=>domain.trim());
+   if(!rosterMode(env)&&blockedDomains.includes(email.split('@').at(-1)))fail('Use a different email address to sign in.',403);
    if(env.TURNSTILE_SITE_KEY||env.TURNSTILE_SECRET_KEY){
     if(!env.TURNSTILE_SITE_KEY||!env.TURNSTILE_SECRET_KEY)fail('Email verification is temporarily unavailable.',503);
     if(typeof data.challenge!=='string'||!data.challenge||data.challenge.length>2048)fail('Complete the verification before requesting a code.');
