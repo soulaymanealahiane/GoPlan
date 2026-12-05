@@ -16,8 +16,9 @@
     "test:electives": "node tests/verify-elective-prerequisites.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write .",
-    "build:academic": "node scripts/build-academic.mjs"
+    "format": "prettier --write \"{src,server,admin,scripts,tests,db}/**/*.{js,mjs,ts,css}\" server.mjs eslint.config.mjs",
+    "build:academic": "node scripts/build-academic.mjs",
+    "format:check": "prettier --check \"{src,server,admin,scripts,tests,db}/**/*.{js,mjs,ts,css}\" server.mjs eslint.config.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

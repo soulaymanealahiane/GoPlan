@@ -837,11 +837,12 @@ export function validatePlan(terms, cs, raw, scheduling = {}) {
     if (t.id === "prior") continue;
     if (t.id === "pending") {
       add(
-         `${list.length} requirements need manual placement. Open a course to inspect its prerequisites.`,
+        `${list.length} requirements need manual placement. Open a course to inspect its prerequisites.`,
       );
-      for(const course of list) {
-        const review=institution.prerequisiteReviews[course.code];
-        if(review?.program===program.id)add(review.reason,'review',course.id,'prerequisite-review');
+      for (const course of list) {
+        const review = institution.prerequisiteReviews[course.code];
+        if (review?.program === program.id)
+          add(review.reason, "review", course.id, "prerequisite-review");
       }
       continue;
     }

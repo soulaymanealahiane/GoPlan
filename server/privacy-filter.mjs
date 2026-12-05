@@ -1,4 +1,4 @@
- /** @param {unknown} value @returns {unknown} */
+/** @param {unknown} value @returns {unknown} */
 // Mask common contact details in student input before provider processing.
 export function scrubStudentInput(value) {
   if (typeof value === "string")
