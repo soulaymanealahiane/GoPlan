@@ -40,7 +40,7 @@ async function provider(env,path,data,fetcher,token=''){
 }
 export async function authEndpoint(request,env,options={}){
  const url=new URL(request.url);
- if(url.pathname==='/api/auth/status'&&request.method==='GET')return json({configured:authConfigured(env),accessMode:rosterMode(env)?'roster':'demo'});
+ if(url.pathname==='/api/auth/status'&&request.method==='GET')return json({configured:authConfigured(env),turnstileSiteKey:env.TURNSTILE_SITE_KEY||'',accessMode:rosterMode(env)?'roster':'demo'});
  if(request.method!=='POST')return json({error:'Use POST.'},405);
  if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return json({error:'Open sign-in from GoPlan.'},403);
  try{
@@ -48,14 +48,21 @@ export async function authEndpoint(request,env,options={}){
   if(url.pathname==='/api/auth/signout'){const raw=cookies(request)[cookieName(request)];if(raw)await env.DB.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(raw)).run();const setup=cookies(request)[setupName(request)];if(setup)await env.DB.prepare('DELETE FROM auth_password_tickets WHERE token_hash=?').bind(await hash(setup)).run();const response=json({signedOut:true},200,{'Set-Cookie':sessionCookie(request,'',0)});response.headers.append('Set-Cookie',setupCookie(request,'',0));return response;}
   if(!['/api/auth/send','/api/auth/verify','/api/auth/login','/api/auth/password'].includes(url.pathname))return json({error:'Not found.'},404);
   if(!authConfigured(env))fail('Email sign-in is being connected. Please try again later.',503);
-  const data=await readJsonBody(request),email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
+  const data=await readJsonBody(request,4096),email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
   if(email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email))fail('Enter a valid email address.');
-  const now=Date.now(),ip=request.headers.get('CF-Connecting-IP')||options.clientAddress||'unknown';
+  const now=Date.now(),ip=options.clientAddress||request.headers.get('CF-Connecting-IP')||'unknown';
   await env.DB.batch([env.DB.prepare('DELETE FROM auth_limits WHERE expires_at<?').bind(now),env.DB.prepare('DELETE FROM auth_sessions WHERE expires_at<?').bind(now),env.DB.prepare('DELETE FROM auth_password_tickets WHERE expires_at<?').bind(now)]);
   await limit(env.DB,'ip:'+ip,40,10*60000);
   if(!await emailAllowed(email,env))fail('This email does not have access to this university’s GoPlan. Contact your university to confirm eligibility.',403);
   const fetcher=options.authFetcher||fetch;
-  if(url.pathname.endsWith('/send')){await limit(env.DB,'send:'+email,1,60000);await limit(env.DB,'send-hour:'+email,12,3600000);try{await provider(env,'otp',{email,create_user:true},fetcher);}catch(error){if(error.code==='AUTH_DELIVERY_UNCONFIRMED')return json({sent:false,delivery:'unconfirmed',retryAfterSeconds:60},202);throw error;}return json({sent:true});}
+  if(url.pathname.endsWith('/send')){
+   if(env.TURNSTILE_SITE_KEY||env.TURNSTILE_SECRET_KEY){
+    if(!env.TURNSTILE_SITE_KEY||!env.TURNSTILE_SECRET_KEY)fail('Email verification is temporarily unavailable.',503);
+    if(typeof data.challenge!=='string'||!data.challenge||data.challenge.length>2048)fail('Complete the verification before requesting a code.');
+    const response=await (options.challengeFetcher||fetch)('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:data.challenge}),signal:AbortSignal.timeout(10000)});
+    const check=response.ok?await response.json():null;
+    if(!check?.success||check.hostname!==url.hostname||check.action!=='email_send')fail('Verification expired. Please try again.',403);
+   }await limit(env.DB,'send:'+email,1,60000);await limit(env.DB,'send-hour:'+email,12,3600000);try{await provider(env,'otp',{email,create_user:true},fetcher);}catch(error){if(error.code==='AUTH_DELIVERY_UNCONFIRMED')return json({sent:false,delivery:'unconfirmed',retryAfterSeconds:60},202);throw error;}return json({sent:true});}
   let result;
   if(url.pathname.endsWith('/login')){
    if(typeof data.password!=='string'||!data.password||data.password.length>128)fail('Enter your password.');

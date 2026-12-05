@@ -23,7 +23,7 @@ export async function partnershipEndpoint(request,env,options={}){
   const replay=await env.DB.prepare('SELECT * FROM partnership_inquiries WHERE id=?').bind(reference).first();
   const same=row=>row.name===name&&row.email===email&&row.university===university&&row.message===message&&row.offer_json===offerJson;
   if(replay){if(!same(replay))error('This inquiry reference was already used. Reopen the form to send a different inquiry.',409);await recordWebsiteInquiry(request,env,reference,data.traffic);try{await notifyPartnership(reference,env,options);}catch{}return json({reference:reference.slice(0,8)},201);}
-  const now=Date.now(),bucket=Math.floor(now/3600000),ip=request.headers.get('CF-Connecting-IP')||options.clientAddress||'unknown',id=await hash('partnership:'+ip+':'+bucket);
+  const now=Date.now(),bucket=Math.floor(now/3600000),ip=options.clientAddress||request.headers.get('CF-Connecting-IP')||'unknown',id=await hash('partnership:'+ip+':'+bucket);
   const count=await env.DB.prepare('INSERT INTO auth_limits(id,count,expires_at) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(id,(bucket+1)*3600000).first();if(count.count>5)error('Please wait before sending another inquiry.',429);
   await env.DB.prepare('DELETE FROM partnership_inquiries WHERE created_at<?').bind(now-180*86400000).run();
   await env.DB.prepare("INSERT INTO partnership_inquiries(id,name,email,university,message,created_at,offer_json,email_state) VALUES(?,?,?,?,?,?,?,'pending') ON CONFLICT(id) DO NOTHING").bind(reference,name,email,university,message,now,offerJson).run();

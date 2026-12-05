@@ -126,6 +126,6 @@ for path in sorted(INPUT.glob('*.pdf')):
         reader=PdfReader(path)
         pages[path.name]=[p.extract_text() or '' for p in reader.pages]
     data['documents'].append({'file':path.name,'pages':len(pages[path.name])})
-(OUT/'academic-data.js').write_text('export default '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+(ROOT/'data'/'academic'/'catalogue.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
 (OUT/'source-pages.json').write_text(json.dumps(pages,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
 print('Built',len(programs),'programs,',len(catalog),'courses,',len(pages),'documents')

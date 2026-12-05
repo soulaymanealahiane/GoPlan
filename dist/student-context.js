@@ -91,7 +91,7 @@ export function buildStudentPlan(j,previous){
  const issues=validatePlan(plan.terms,courses,profile,scheduling),currentIds=new Set(current.map(r=>matches.get(r.courseCode)).filter(Boolean));
  // A student's recorded registration is retained rather than presented as a new
  // recommendation. Unverified prerequisites remain explicit review items.
- for(const issue of issues)if(issue.level==='conflict'&&currentIds.has(issue.id)&&/complete .* first\.|needs one of .*earlier term\.|must be taken earlier or together\.|needs \d+ earlier credits\./.test(issue.text))issue.level='review';
+ for(const issue of issues)if(issue.level==='conflict'&&currentIds.has(issue.id)&&issue.kind==='prerequisite')issue.level='review';
  const conflicts=issues.filter(i=>i.level==='conflict'),blocking=conflicts.filter(i=>!/^\d+ requirements need manual placement\./.test(i.text)),unmatched=plan.academicRecord.filter(r=>r.review);
  for(const record of unmatched)issues.push({level:'review',id:'',text:`${record.courseCode}: recorded ${record.status} study is retained outside the new degree requirements. Confirm its applicability with your academic adviser.`});
  const pending=plan.terms.find(t=>t.id==='pending')?.courses||[],after=plan.terms.filter(t=>!['prior','pending'].includes(t.id)&&t.courses.length).at(-1),before=previous?.terms?.filter(t=>!['prior','pending'].includes(t.id)&&t.courses.length).at(-1);

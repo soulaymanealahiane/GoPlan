@@ -4,7 +4,6 @@ import {rosterMode} from './university-access.mjs';
 
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 const uuid=value=>typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
-export async function resetArchiveSchema(db){await db.prepare('CREATE TABLE IF NOT EXISTS test_reset_archives (id TEXT PRIMARY KEY,user_id TEXT NOT NULL,archive_user TEXT NOT NULL,archive_owner TEXT NOT NULL,active_workspace TEXT,entitlement TEXT NOT NULL,fresh_workspace TEXT NOT NULL,actor TEXT NOT NULL,created_at INTEGER NOT NULL,restored_at INTEGER,restore_token TEXT)').run();}
 const fields=['step','saved','global_used','initial_mask','change0','change1','change2','change3','change4','workspace_id','created_at'];
 export async function resetStudentTest(env,actor,data){
  if(rosterMode(env))fail('Test resets are available only in the public demo.',403);
@@ -12,7 +11,7 @@ export async function resetStudentTest(env,actor,data){
  if(!uuid(data.requestId)||data.confirm!==email||!email.includes('@'))fail('Confirm the student email before resetting the test.');
  const db=env.DB,student=await db.prepare('SELECT id,email,active_workspace_id FROM student_profiles WHERE lower(email)=?').bind(email).first();
  if(!student)fail('No GoPlan profile was found for this email.',404);
- await resetArchiveSchema(db);
+
  const existing=await db.prepare('SELECT user_id,restored_at FROM test_reset_archives WHERE id=?').bind(data.requestId).first();
  if(existing){if(existing.user_id!==student.id||existing.restored_at)fail('This reset request is no longer available.',409);return {reset:true,resetId:data.requestId,email:student.email,allowance:allowanceView(await serviceEntitlement(db,student.id))};}
  const entitlement=await serviceEntitlement(db,student.id),now=Date.now();
@@ -36,7 +35,7 @@ export async function resetStudentTest(env,actor,data){
 }
 export async function undoStudentTestReset(env,actor,data){
  if(rosterMode(env)||!uuid(data.resetId))fail('Choose an available demo reset.',403);
- const db=env.DB;await resetArchiveSchema(db);
+ const db=env.DB;
  const archive=await db.prepare('SELECT * FROM test_reset_archives WHERE id=? AND restored_at IS NULL').bind(data.resetId).first();
  if(!archive)fail('This reset is no longer available.',404);
  const student=await db.prepare('SELECT email FROM student_profiles WHERE id=?').bind(archive.user_id).first();
@@ -57,6 +56,6 @@ export async function undoStudentTestReset(env,actor,data){
  return {restored:true,email:student.email};
 }
 export async function purgeTestArchives(db,uid){
- await resetArchiveSchema(db);const rows=(await db.prepare('SELECT archive_user,archive_owner FROM test_reset_archives WHERE user_id=?').bind(uid).all()).results;
+ const rows=(await db.prepare('SELECT archive_user,archive_owner FROM test_reset_archives WHERE user_id=?').bind(uid).all()).results;
  await db.batch([...rows.flatMap(row=>[db.prepare('DELETE FROM student_workspaces WHERE user_id=?').bind(row.archive_user),db.prepare('DELETE FROM service_calls WHERE owner=?').bind(row.archive_owner),db.prepare('DELETE FROM service_actions WHERE owner=?').bind(row.archive_owner)]),db.prepare('DELETE FROM test_reset_archives WHERE user_id=?').bind(uid)]);
 }

@@ -5,7 +5,6 @@ const csFile='BSCSC_Course-Sequence_Catalog 2025-2027_October_2025.pdf',bbaFile=
 const source=(file,page)=>({file,page,edition:'2025–2026'});
 const complete=(rule={})=>({all:[],any:[],coreq:[],minCredits:0,review:false,...rule});
 export function applyProgramSheetPolicy(data){
- data.version='aui-2025-26-r5-prerequisite-slots';
  const cs=data.programs.find(p=>p.id==='BSCSC'),bba=data.programs.find(p=>p.id==='BBA');
  // The catalogue extractor missed MTH1305's description. The applicable BBA
  // sheet explicitly supplies its code, title and credits; this is a confirmed

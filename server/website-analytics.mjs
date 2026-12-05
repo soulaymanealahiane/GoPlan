@@ -41,7 +41,7 @@ export async function websiteTrafficEndpoint(request,env,options={}){
   while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();fail('Measurement too large.',413);}chunks.push(value);}
   const bytes=new Uint8Array(size);let at=0;for(const chunk of chunks){bytes.set(chunk,at);at+=chunk.length;}
   let data;try{data=JSON.parse(new TextDecoder().decode(bytes));}catch{fail('Invalid measurement.');}validateTraffic(data);
-  const now=options.now??Date.now(),bucket=Math.floor(now/3600000),ip=request.headers.get('CF-Connecting-IP')||options.clientAddress||'unknown';
+  const now=options.now??Date.now(),bucket=Math.floor(now/3600000),ip=options.clientAddress||request.headers.get('CF-Connecting-IP')||'unknown';
   const rateId=await hash('website-rate:'+ip+':'+bucket);
   const rate=await env.DB.prepare('INSERT INTO auth_limits(id,count,expires_at) VALUES(?,1,?) ON CONFLICT(id) DO UPDATE SET count=count+1 RETURNING count').bind(rateId,(bucket+1)*3600000).first();
   if(rate.count>1800)return json({error:'Measurement limit reached.'},429);

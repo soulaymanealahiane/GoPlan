@@ -1,5 +1,17 @@
 const $=id=>document.getElementById(id);let email='',mode='signup';
 
+let widget;
+let challengeSetup;
+const prepareChallenge=()=>challengeSetup??=fetch('/api/auth/status').then(r=>r.json()).then(async config=>{
+ if(!config.turnstileSiteKey)return;
+ const container=document.createElement('div');
+ $('email-form').append(container);
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  script.onload=resolve;script.onerror=reject;document.head.append(script);
+ });
+ widget=window.turnstile.render(container,{sitekey:config.turnstileSiteKey,action:'email_send'});
+}).catch(()=>{});
 const forms=['login','email','code','password'];
 
 function status(message='',error=false){const node=$('auth-status');node.textContent=message;node.className=error?'auth-message error':'auth-message';node.setAttribute('role',error?'alert':'status');node.setAttribute('aria-live',error?'assertive':'polite');}
@@ -11,7 +23,7 @@ async function submit(event,action){event.preventDefault();const button=event.ta
 
 function done(){for(const id of ['login-password','new-password','confirm-password','code'])$(id).value='';location.replace(new URLSearchParams(location.search).get('next')==='admin'?'/admin':'/demo');}
 
-function begin(nextMode){mode=nextMode;$('email').value=email||$('login-email').value;$('code').value='';show('email',mode==='signup'?'Create your GoPlan account.':'Set your password.',mode==='signup'?'Use any email. Verify it once, then choose your GoPlan password.':'Verify your email to choose a password. Your plans stay with you.');$('email').focus();}
+function begin(nextMode){prepareChallenge();mode=nextMode;$('email').value=email||$('login-email').value;$('code').value='';show('email',mode==='signup'?'Create your GoPlan account.':'Set your password.',mode==='signup'?'Use any email. Verify it once, then choose your GoPlan password.':'Verify your email to choose a password. Your plans stay with you.');$('email').focus();}
 
 $('login-form').onsubmit=e=>submit(e,async()=>{await call('login',{email:$('login-email').value.trim(),password:$('login-password').value});done();});
 
@@ -19,7 +31,7 @@ $('create-account').onclick=()=>begin('signup');$('reset-password').onclick=()=>
 
 $('back-login').onclick=()=>{show('login','Welcome back.','Sign in to your personal roadmap.');$('login-email').focus();};
 
-$('email-form').onsubmit=e=>submit(e,async()=>{email=$('email').value.trim();const result=await call('send',{email,mode});show('code','Check your inbox.',result.delivery==='unconfirmed'?'Delivery is taking longer. Enter the code if it arrives, or request a new one in a minute.':'Enter the verification code we sent you.');$('code').focus();});
+$('email-form').onsubmit=e=>submit(e,async()=>{email=$('email').value.trim();await prepareChallenge();let result;try{result=await call('send',{email,mode,challenge:widget==null?'':window.turnstile.getResponse(widget)});}finally{if(widget!=null)window.turnstile.reset(widget);}show('code','Check your inbox.',result.delivery==='unconfirmed'?'Delivery is taking longer. Enter the code if it arrives, or request a new one in a minute.':'Enter the verification code we sent you.');$('code').focus();});
 
 $('code-form').onsubmit=e=>submit(e,async()=>{await call('verify',{email,code:$('code').value.trim()});$('code').value='';show('password','Email verified.','Choose a password for future sign-ins.');$('new-password').focus();});
 

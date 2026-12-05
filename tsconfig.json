@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "skipLibCheck": true
+  },
+  "include": [
+    "dist/term-sequence.js", "dist/course-placement.js", "dist/academic-types.d.ts"
+  ]
+}

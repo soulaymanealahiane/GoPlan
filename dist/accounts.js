@@ -1,5 +1,5 @@
 import {validateSavedWorkspace,emptyWorkspace} from './guidance.js';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {esc} from './html-escape.js';
 const signIn='/signin.html';
 const $=id=>document.getElementById(id);
 export function createAccountWorkspace(hooks){

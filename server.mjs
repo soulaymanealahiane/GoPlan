@@ -1,3 +1,4 @@
+import {publicFetch} from './server/node-public-fetch.mjs';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -13,7 +14,7 @@ http.createServer(async(req,res)=>{try{
  const origin=`http://${req.headers.host==='localhost:'+port?'localhost':'127.0.0.1'}:${port}`,url=new URL(req.url,origin);
  if(url.pathname.startsWith('/api/')){
   const request=new Request(url,{method:req.method,headers:req.headers,...(!['GET','HEAD'].includes(req.method)?{body:req,duplex:'half'}:{})});
-  const reply=await handleApi(request,{...process.env,DB},{clientAddress:req.socket.remoteAddress});
+  const reply=await handleApi(request,{...process.env,DB},{clientAddress:req.socket.remoteAddress,fetcher:publicFetch});
   const responseHeaders=Object.fromEntries(reply.headers);const setCookies=reply.headers.getSetCookie();if(setCookies.length)responseHeaders['set-cookie']=setCookies;res.writeHead(reply.status,responseHeaders);return res.end(Buffer.from(await reply.arrayBuffer()));
  }
  const demoGate=await demoPageGate(new Request(url,{headers:req.headers}),{...process.env,DB});if(demoGate){res.writeHead(demoGate.status,Object.fromEntries(demoGate.headers));return res.end(await demoGate.text());}

@@ -3,7 +3,7 @@ import {accountIdentity} from './auth.mjs';
 import {validateSavedWorkspace} from '../dist/guidance.js';
 import {hash} from './feedback.mjs';
 import {privateHeaders} from './admin-auth.mjs';
-import {purgeTestArchives,resetArchiveSchema} from './test-reset.mjs';
+import {purgeTestArchives} from './test-reset.mjs';
 const uuid=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s);
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status});};
 export const studentIdentity=accountIdentity;
@@ -90,7 +90,6 @@ export async function accountEndpoint(request,env){
  }catch(e){return json({error:e.status?e.message:'Account storage is temporarily unavailable. Keep your device copy and retry.'},e.status||503);}
 }
 export async function studentDirectory(env){
- await resetArchiveSchema(env.DB);
  const rows=(await env.DB.prepare('SELECT p.id,p.first_name,p.last_name,p.email,p.created_at,p.last_seen_at,(SELECT a.id FROM test_reset_archives a WHERE a.user_id=p.id AND a.restored_at IS NULL ORDER BY a.created_at DESC LIMIT 1) AS reset_id FROM student_profiles p ORDER BY p.last_seen_at DESC LIMIT 200').all()).results;
  const total=(await env.DB.prepare('SELECT COUNT(*) AS count FROM student_profiles').first()).count;
  return {students:rows.map(r=>({id:r.id,firstName:r.first_name,lastName:r.last_name,email:r.email,createdAt:r.created_at,lastSeenAt:r.last_seen_at,lastResetId:r.reset_id||null})),total,limit:200};

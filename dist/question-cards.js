@@ -1,7 +1,7 @@
 import {QUESTIONS,missingAnswers} from './questionnaire.js';
 import {QUICK_CHOICES,isUnsure} from './preferences.js';
 export {QUICK_CHOICES} from './preferences.js';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {esc} from './html-escape.js';
 // Broad interests reflect the demo's computing, business, engineering, arts,
 // communication, international studies and sustainability programs, not a
 // shortcut that maps a choice directly to a degree.

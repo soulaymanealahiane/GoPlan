@@ -11,7 +11,7 @@ import {selectedMinor} from './minors.js';
 import {dashboardCopy} from './dashboard-copy.js';
 import {currentCourse,languagePlacementHint} from './course-details.js';
 import {courseGroups,courseSemester} from './course-groups.js';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+import {esc} from './html-escape.js';
 export const short=(s,n=130)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s;};
 const button=(action,text,primary=false,extra='')=>`<button type="button" class="button ${primary?'primary':'secondary'}" data-action="${action}" ${extra}>${text}</button>`;
 const isBusy=runtime=>!!(runtime.dashboardBusy||runtime.busy);
