@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {localDatabase} from '../server/local-db.mjs';
 import {serviceEndpoint,serviceEntitlement,reserveServiceCall} from '../server/service-allowance.mjs';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {newcomerWorkspace} from '../dist/dashboard-flow.js';
-import {newJourney,suggestChoices,emptyWorkspace} from '../dist/guidance.js';
-import {acceptAdvice} from '../dist/journey-state.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {newcomerWorkspace} from '../src/dashboard-flow.js';
+import {newJourney,suggestChoices,emptyWorkspace} from '../src/guidance.js';
+import {acceptAdvice} from '../src/journey-state.js';
 import {availableTargets} from '../server/advisor.mjs';
 const DB=localDatabase(':memory:'),uid='service-flow',originalFetch=globalThis.fetch,originalForm=globalThis.FormData;
 let state=newcomerWorkspace({year:2026}),runtime={},paid=0,routeStep=5,directionTrack='SE',loseCourses=false;

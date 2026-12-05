@@ -1,4 +1,4 @@
-import {emptyWorkspace} from '../dist/guidance.js';
+import {emptyWorkspace} from '../src/guidance.js';
 import {serviceEntitlement,allowanceView} from './service-allowance.mjs';
 import {rosterMode} from './university-access.mjs';
 

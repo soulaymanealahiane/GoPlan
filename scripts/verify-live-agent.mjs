@@ -2,9 +2,9 @@
 // Run: node --env-file=.env scripts/verify-live-agent.mjs
 import fs from 'node:fs';
 import {advise} from '../server/advisor.mjs';
-import {newJourney,makePlan} from '../dist/guidance.js';
-import {acceptAdvice,synchronizeGoal} from '../dist/journey-state.js';
-import {replanSnapshot} from '../dist/replanning.js';
+import {newJourney,makePlan} from '../src/guidance.js';
+import {acceptAdvice,synchronizeGoal} from '../src/journey-state.js';
+import {replanSnapshot} from '../src/replanning.js';
 if(!process.env.OPENAI_API_KEY)throw Error('No server API key configured.');
 const j=newJourney();j.background='I am finishing high school and want to study an undergraduate degree at AUI.';
 j.questionnaire={ambitions:'Build useful fraud-detection products for small Moroccan businesses.',activities:'I enjoy programming software and investigating data, more than running a sales department.',strengths:'Mathematics and programming are my strongest subjects. I enjoy practical projects.',industries:'Digital payments and financial technology for merchants.',priorities:'Develop practical technical skills, stable career options and a useful product.',entrepreneurship:'Work in an engineering team first, then possibly start a service for small merchants.',automation:'Learn to build and use AI, with strong security and human judgment.',constraints:'A normal workload with summer courses is fine. Keep graduation close to four years.'};synchronizeGoal(j);

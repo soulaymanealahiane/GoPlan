@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {normalizeProfile,coursesFor,generatePlan,validatePlan,termOrder,termLimits} from '../dist/planner.js';
-import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {proposeReplan,replanSnapshot,restoreSnapshot} from '../dist/replanning.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {buildProposal} from '../dist/workspace-flow.js';
+import {normalizeProfile,coursesFor,generatePlan,validatePlan,termOrder,termLimits} from '../src/shared/planner.js';
+import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {proposeReplan,replanSnapshot,restoreSnapshot} from '../src/replanning.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {buildProposal} from '../src/workspace-flow.js';
 import {semesterContext} from '../server/semester-context.mjs';
-import {semesterUpdate} from '../dist/semester-edits.js';
+import {semesterUpdate} from '../src/semester-edits.js';
 import {advise} from '../server/advisor.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
-import {createWorkbook} from '../dist/export.js';
-import {dashboardView} from '../dist/dashboard-view.js';
+import {createWorkbook} from '../src/export.js';
+import {dashboardView} from '../src/dashboard-view.js';
 import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
 import {serviceEntitlement,beginServiceAction,allowanceView} from '../server/service-allowance.mjs';
@@ -74,7 +74,7 @@ assert.ok(semesterContext(base,request).catalog.some(c=>c.code==='CSC1401'));
 
 // Inspect the produced XLSX package, rather than only checking string templates.
 const pendingId='bsge-history',exportPlan=structuredClone(edited);for(const t of exportPlan.terms)t.courses=t.courses.filter(id=>id!==pendingId);let pending=exportPlan.terms.find(t=>t.id==='pending');if(!pending){pending={id:'pending',season:'Pending',year:0,courses:[]};exportPlan.terms.push(pending);}pending.courses.push(pendingId);
-const zip=await createWorkbook(exportPlan.terms,exportPlan.courses,exportPlan.profile,[],[],await fs.readFile('dist/template-styles.xml','utf8'),exportPlan),buffer=Buffer.from(zip),entries={};
+const zip=await createWorkbook(exportPlan.terms,exportPlan.courses,exportPlan.profile,[],[],await fs.readFile('src/template-styles.xml','utf8'),exportPlan),buffer=Buffer.from(zip),entries={};
 for(let offset=0;buffer.readUInt32LE(offset)===0x04034b50;){const size=buffer.readUInt32LE(offset+18),n=buffer.readUInt16LE(offset+26),extra=buffer.readUInt16LE(offset+28),start=offset+30+n+extra;entries[buffer.subarray(offset+30,offset+30+n).toString()]=buffer.subarray(start,start+size).toString();offset=start+size;}
 assert.ok(entries['xl/worksheets/sheet1.xml'].includes('Needs placement'));assert.ok(entries['xl/worksheets/sheet1.xml'].includes('HIS1301'),'Unscheduled courses must be included in the main semester layout.');assert.ok(!entries['xl/worksheets/sheet1.xml'].includes('Projects &amp; Start-Up Dev'));assert.ok(entries['xl/worksheets/sheet1.xml'].includes('<c r="C'));assert.ok(entries['xl/worksheets/sheet1.xml'].includes('Course code'));assert.ok(entries['xl/worksheets/sheet1.xml'].includes('<f>SUM(D')); assert.ok(!entries['xl/worksheets/sheet1.xml'].includes('ref="C1:'));
 assert.ok(entries['xl/worksheets/sheet2.xml'].includes('Needs placement'));assert.ok(entries['xl/worksheets/sheet2.xml'].includes('HIS1301'),'Unscheduled courses must also remain visible in Course details');

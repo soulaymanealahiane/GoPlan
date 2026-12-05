@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {OFFER_FIELDS, OFFER_DEFAULTS, calculateOffer, offerPrice, offerSummary} from '../dist/university-offer.js';
+import {OFFER_FIELDS, OFFER_DEFAULTS, calculateOffer, offerPrice, offerSummary} from '../src/university-offer.js';
 
 const read = file => fs.readFileSync(new URL(file, new URL('../',import.meta.url)), 'utf8');
-const homepage = read('./dist/index.html');
-assert.equal(read('./dist/site-home.html'), homepage, 'Both homepage routes use the same controls');
+const homepage = read('./src/index.html');
+assert.equal(read('./src/site-home.html'), homepage, 'Both homepage routes use the same controls');
 const controls = [...homepage.matchAll(/<div class="offer-stepper">([\s\S]*?)<\/div>/g)];
 assert.equal(controls.length, OFFER_FIELDS.length);
 for (const [name] of OFFER_FIELDS) {
@@ -53,7 +53,7 @@ const document = {
   querySelectorAll: selector => selector === '[data-contact]' ? [discuss] : [],
 };
 
-const script = read('./dist/site.js').replace(/^import .*;\r?\n/gm, '');
+const script = read('./src/site.js').replace(/^import .*;\r?\n/gm, '');
 vm.runInNewContext(script, {document, OFFER_FIELDS, OFFER_DEFAULTS, calculateOffer, offerPrice, offerSummary, Event});
 
 let changes = 0;

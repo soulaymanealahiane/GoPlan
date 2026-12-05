@@ -5,10 +5,10 @@ import {testSession} from '../tests/session-fixture.mjs';
 import {authEndpoint} from '../server/auth.mjs';
 import {demoPageGate} from '../server/demo-access.mjs';
 import {handleApi} from '../server/api.mjs';
-import {newJourney,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {missingAnswers} from '../dist/questionnaire.js';
-import {QUICK_CHOICES,selectQuickAnswer,writeCardDetail,advanceQuestion,questionnaireCard,questionNavigation} from '../dist/question-cards.js';
-import {journeyView} from '../dist/journey-view.js';
+import {newJourney,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {missingAnswers} from '../src/questionnaire.js';
+import {QUICK_CHOICES,selectQuickAnswer,writeCardDetail,advanceQuestion,questionnaireCard,questionNavigation} from '../src/question-cards.js';
+import {journeyView} from '../src/journey-view.js';
 const base='https://planwithgoplan.com',DB=localDatabase(':memory:'),session=await testSession(DB,'public-demo'),env={DB,OPENAI_API_KEY:'fixture',AI_ACCESS_CODE:'obsolete',SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_PUBLISHABLE_KEY:'fixture'};
 for(const path of ['/demo','/demo/','/demo/aui','/demo.html']){
  const r=await demoPageGate(new Request(base+path),env);assert.equal(r.status,302);assert.equal(r.headers.get('Location'),'/signin.html?mode=signup');
@@ -35,5 +35,5 @@ const state={...emptyWorkspace(),journey:j},restored=validateSavedWorkspace(JSON
 for(let i=0;i<8;i++){j.questionIndex=i;const html=questionnaireCard(j);assert.equal((html.match(/data-question="/g)||[]).length,1);assert.ok(html.includes('aria-pressed='));assert.ok(!html.includes('Demo access code'));}
 j.questionIndex=2;assert.ok(questionNavigation(j).includes('Find my direction'));assert.ok(questionnaireCard(j).includes('Personalize further'));
 assert.ok(!journeyView(state,{aiStatus:{available:true},hasAccess:false}).includes('ai-access-code'));
-for(const file of ['dist/app.js','dist/journey-view.js','dist/ethics-view.js'])assert.ok(!fs.readFileSync(file,'utf8').includes('Demo access code'),file+' still exposes a code control.');
+for(const file of ['src/app.js','src/journey-view.js','src/ethics-view.js'])assert.ok(!fs.readFileSync(file,'utf8').includes('Demo access code'),file+' still exposes a code control.');
 DB.close();console.log('Passed mandatory demo sign-in, no code bypass, unrestricted email signup, account-based adviser status, quick-choice cards, optional text, three-answer completion and saved-answer restoration. No live AI calls.');

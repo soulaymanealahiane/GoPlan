@@ -1,4 +1,4 @@
-import { AI_REQUEST_BUDGET } from "../dist/service-policy.js";
+import { AI_REQUEST_BUDGET } from "../src/service-policy.js";
 import { JEV_URL, JEV_MODEL, JEV_INPUT_PRICE } from "./jev.mjs";
 // One budget and deadline cover discovery, extraction, advice and repairs.
 export const REQUEST_TIMEOUT_MS = 180000;

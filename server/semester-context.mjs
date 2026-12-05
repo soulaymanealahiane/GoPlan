@@ -1,7 +1,7 @@
-import {DATA} from '../dist/planner.js';
-import {courseOptions,needsPersonalConfirmation} from '../dist/course-options.js';
-import {correctedCourse} from '../dist/academic-corrections.js';
-import {manualRule} from '../dist/manual-checks.js';
+import {DATA} from '../src/shared/planner.js';
+import {courseOptions,needsPersonalConfirmation} from '../src/course-options.js';
+import {correctedCourse} from '../src/academic-corrections.js';
+import {manualRule} from '../src/manual-checks.js';
 
 // Search every source-backed option, then send the relevant slice. Combined
 // substitutions are validated atomically, so a prerequisite can fill another

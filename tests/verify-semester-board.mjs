@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';
-import {newJourney,suggestChoices,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {normalizeProfile} from '../dist/planner.js';import {semesterBoard,boardTerms,bindSemesterBoard} from '../dist/semester-board.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';import {createWorkbook} from '../dist/export.js';
+import {newJourney,suggestChoices,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {normalizeProfile} from '../src/shared/planner.js';import {semesterBoard,boardTerms,bindSemesterBoard} from '../src/semester-board.js';
+import {createDashboardController} from '../src/dashboard-controller.js';import {createWorkbook} from '../src/export.js';
 const j=newJourney();j.profile=normalizeProfile({program:'BSCSC',track:'SE'});j.programChosen=true;j.profile=suggestChoices(j).profile;const plan=makePlan(j);plan.finalizedAt=new Date().toISOString();
 let state={...emptyWorkspace(),phase:'saved',plan,journey:newJourney(plan)},runtime={dashboardPanel:'semesters',service:{saved:true,globalRemaining:0}},paid=0;
 const controller=createDashboardController({runtime,read:()=>state,render(){},changed(){},persist(){},notify(){},close(){},getAdvice(){paid++;throw Error('Manual board cannot call AI.');}});
@@ -26,6 +26,6 @@ const handle={dataset:{dragCourse:leaf.id},disabled:false,setPointerCapture(){},
 emit('pointerdown',gesture(100,200));emit('pointermove',gesture(102,202));emit('pointerup',gesture(102,202));assert.equal(moves.length,1,'A click must not move a course');
 emit('pointerdown',gesture(100,200));emit('pointermove',gesture(300,400));emit('pointerup',gesture(300,400));assert.deepEqual(moves.at(-1),[leaf.id,later.id]);
 emit('pointerdown',gesture(100,200));emit('pointermove',gesture(300,400));emit('pointercancel',{});emit('pointerup',gesture(300,400));assert.equal(moves.length,2,'Cancelled gesture must not move a course');
-assert.ok(!fs.readFileSync('dist/dashboard.css','utf8').includes('.semester-dragging .semester-drop-hint{display:block}'),'Dragging must not shift drop targets');
-const styles=fs.readFileSync('dist/template-styles.xml','utf8'),bytes=Buffer.from(await createWorkbook(state.plan.terms,state.plan.courses,state.plan.profile,[],[],styles,state.plan)),text=bytes.toString();assert.ok(text.includes('Course name')&&text.includes('Course code')&&text.includes('<f>SUM(D'));assert.ok(text.includes('FF173E35'));assert.ok(text.includes('outlineLevel="1"'));assert.ok(text.includes('Keep target note'));assert.equal(paid,0);
+assert.ok(!fs.readFileSync('src/dashboard.css','utf8').includes('.semester-dragging .semester-drop-hint{display:block}'),'Dragging must not shift drop targets');
+const styles=fs.readFileSync('src/template-styles.xml','utf8'),bytes=Buffer.from(await createWorkbook(state.plan.terms,state.plan.courses,state.plan.profile,[],[],styles,state.plan)),text=bytes.toString();assert.ok(text.includes('Course name')&&text.includes('Course code')&&text.includes('<f>SUM(D'));assert.ok(text.includes('FF173E35'));assert.ok(text.includes('outlineLevel="1"'));assert.ok(text.includes('Keep target note'));assert.equal(paid,0);
 console.log('Semester board: whole-plan rows, independent expansion, filters, safe moves/atomic rejection/undo, inline progress at zero allowance, real drag handlers, preserved notes and green four-column Excel totals passed.');

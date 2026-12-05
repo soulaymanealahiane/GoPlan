@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {advise,availableTargets} from '../server/advisor.mjs';
-import {normalizeProfile} from '../dist/planner.js';
+import {normalizeProfile} from '../src/shared/planner.js';
 if(!process.env.OPENAI_API_KEY)throw Error('Server key is required.');
 const profile=normalizeProfile({program:'BSCSC',track:'AI'});
 const prior=Object.fromEntries(['internships','exchanges'].map(type=>[type,availableTargets(type,profile).slice(0,5).map(t=>({id:t.id,name:t.name}))]));

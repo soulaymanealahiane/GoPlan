@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {normalizeProfile,coursesFor,generatePlan,validatePlan,termOrder,DATA} from '../dist/planner.js';
-import {proposeReplan,replanSnapshot,restoreSnapshot,graduationTerm} from '../dist/replanning.js';
-import {normalizeScheduling,mergeScheduling,courseAvailability,analyzeCourseAvailability} from '../dist/course-availability.js';
+import {normalizeProfile,coursesFor,generatePlan,validatePlan,termOrder,DATA} from '../src/shared/planner.js';
+import {proposeReplan,replanSnapshot,restoreSnapshot,graduationTerm} from '../src/replanning.js';
+import {normalizeScheduling,mergeScheduling,courseAvailability,analyzeCourseAvailability} from '../src/course-availability.js';
 
 const profile=normalizeProfile({program:'BSCSC',track:'SE',priorCodes:['FRN3210'],choices:{'bscsc-free-1':'ACC2301','bscsc-free-2':'MTH2304','bscsc-history':'HIS1301','bscsc-humanities':'LIT2301','bscsc-arts':'ART1301','bscsc-social':'PSY1301','bscsc-basic-science':'BIO1401','bscsc-arabic':'ARA1201','bscsc-french':'FRN3210','bscsc-civic':'CIP2100'}});
 const make=()=>({profile:structuredClone(profile),courses:coursesFor(profile),terms:generatePlan(profile),tracking:{},scheduling:{unavailable:[],offerings:[]}});

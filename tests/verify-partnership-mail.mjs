@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
 import {notifyPartnership} from '../server/partnership-mail.mjs';
-import {OFFER_DEFAULTS} from '../dist/university-offer.js';
+import {OFFER_DEFAULTS} from '../src/university-offer.js';
 import {testSession} from '../tests/session-fixture.mjs';
 const DB=localDatabase(':memory:'),base='https://planwithgoplan.com',env={DB,ADMIN_EMAILS:'owner@example.com',RESEND_API_KEY:'synthetic-mail-credential'};
 const inquiry={name:'Synthetic <Contact>',email:'contact@university.example',university:'Synthetic University',message:'Please discuss this package. <script>untrusted</script>',offer:{...OFFER_DEFAULTS,roadmaps:2},submissionId:crypto.randomUUID()};

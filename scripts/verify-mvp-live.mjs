@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {performance} from 'node:perf_hooks';
 import {advise,availableTargets} from '../server/advisor.mjs';
-import {normalizeProfile,coursesFor,termOrder,validatePlan} from '../dist/planner.js';
-import {newJourney,makePlan,allowedChoices,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {proposeReplan,replanSnapshot,restoreSnapshot} from '../dist/replanning.js';
+import {normalizeProfile,coursesFor,termOrder,validatePlan} from '../src/shared/planner.js';
+import {newJourney,makePlan,allowedChoices,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {proposeReplan,replanSnapshot,restoreSnapshot} from '../src/replanning.js';
 import {publicUrl} from '../server/research.mjs';
-import {courseAvailability} from '../dist/course-availability.js';
+import {courseAvailability} from '../src/course-availability.js';
 
 const live=process.argv.includes('--live');
 const coursesOnly=process.argv.includes('--courses-only');

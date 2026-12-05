@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import {createWorkbook} from '../dist/export.js';
-import {newJourney,makePlan} from '../dist/guidance.js';
-const styles=await fs.readFile('dist/template-styles.xml','utf8');
+import {createWorkbook} from '../src/export.js';
+import {newJourney,makePlan} from '../src/guidance.js';
+const styles=await fs.readFile('src/template-styles.xml','utf8');
 function unzip(buffer){const entries={};for(let offset=0;offset+4<buffer.length&&buffer.readUInt32LE(offset)===0x04034b50;){const size=buffer.readUInt32LE(offset+18),n=buffer.readUInt16LE(offset+26),extra=buffer.readUInt16LE(offset+28),start=offset+30+n+extra;entries[buffer.subarray(offset+30,offset+30+n).toString()]=buffer.subarray(start,start+size).toString();offset=start+size;}return entries;}
 const j=newJourney();j.profile.program='BBA';const plan=makePlan(j),ids=['bba-french','bba-arabic','bba-civic','int4301'];
 for(const term of plan.terms)term.courses=term.courses.filter(id=>!ids.includes(id));

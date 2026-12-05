@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {DATA,normalizeProfile,coursesFor,generatePlan} from '../dist/planner.js';
-import {eligibleCourseOptions,selectionEligibility,prerequisiteCoverage,releaseIneligibleChoices} from '../dist/course-eligibility.js';
-import {newJourney,suggestChoices,makePlan,validateSavedWorkspace,emptyWorkspace} from '../dist/guidance.js';
+import {DATA,normalizeProfile,coursesFor,generatePlan} from '../src/shared/planner.js';
+import {eligibleCourseOptions,selectionEligibility,prerequisiteCoverage,releaseIneligibleChoices} from '../src/course-eligibility.js';
+import {newJourney,suggestChoices,makePlan,validateSavedWorkspace,emptyWorkspace} from '../src/guidance.js';
 import {detailsContext,validateDetails,recoverDetails} from '../server/advisor.mjs';
 import {adviseJourney} from '../server/journey-agent.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
@@ -9,9 +9,9 @@ import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {handleApi} from '../server/api.mjs';
 import {serviceFixture} from '../tests/service-fixture.mjs';
-import {courseOptions} from '../dist/course-options.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {proposeReplan} from '../dist/replanning.js';
+import {courseOptions} from '../src/course-options.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {proposeReplan} from '../src/replanning.js';
 let passed=0;
 async function test(name,body){await body();passed++;console.log('PASS '+name);}
 const base=normalizeProfile({program:'BSGE',track:'ME'}),free='bsge-free-1';

@@ -1,10 +1,10 @@
 import {sanitizeRequest,availableTargets,opportunityRefinementPolicy,validateOpportunitySelection} from './advisor.mjs';
 import {rankOpportunityTargets} from './opportunity-matching.mjs';
-import {cleanQuestionnaire,questionnaireGoal} from '../dist/questionnaire.js';
-import {cleanRankings} from '../dist/preferences.js';
-import {EVIDENCE_REVIEWED} from '../dist/evidence.js';
-import {DATA} from '../dist/planner.js';
-import {opportunityDescription,opportunityContextKey} from '../dist/opportunity-description.js';
+import {cleanQuestionnaire,questionnaireGoal} from '../src/questionnaire.js';
+import {cleanRankings} from '../src/preferences.js';
+import {EVIDENCE_REVIEWED} from '../src/evidence.js';
+import {DATA} from '../src/shared/planner.js';
+import {opportunityDescription,opportunityContextKey} from '../src/opportunity-description.js';
 
 const initialPrompts=new Set(['','Choose company recommendations.','Choose exchange destinations and preserve the company recommendations.']);
 export const isInitialOpportunityRequest=(input,env)=>env.GOPLAN_SERVICE_ACTION_KIND==='initial'&&initialPrompts.has(String(input?.refinement||'').trim());

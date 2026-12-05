@@ -5,8 +5,8 @@
  * This file never edits GoPlan, mutates DATA, or contacts an AI service.
  */
 import assert from 'node:assert/strict';
-import { DATA, normalizeProfile, coursesFor, generatePlan, validatePlan, creditsOf } from '../dist/planner.js';
-import { allowedChoices, emptyWorkspace, newJourney, makePlan, validateSavedWorkspace, planIssues } from '../dist/guidance.js';
+import { DATA, normalizeProfile, coursesFor, generatePlan, validatePlan, creditsOf } from '../src/shared/planner.js';
+import { allowedChoices, emptyWorkspace, newJourney, makePlan, validateSavedWorkspace, planIssues } from '../src/guidance.js';
 
 let passed=0, failed=0;
 function test(name, body) {

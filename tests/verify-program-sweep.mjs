@@ -1,11 +1,12 @@
-import { canPlace } from "../dist/course-placement.js";
+import { canPlace } from "../src/shared/course-placement.js";
 import assert from "node:assert/strict";
 import {
   DATA,
   generatePlan,
   fitDegreePrerequisites,
   restoreState,
-} from "../dist/planner.js";
+  validatePlan,
+} from "../src/shared/planner.js";
 const conditions = {
   EGR4300: "Engineering internship requires verified French proficiency.",
   INT4012: "Fieldwork requires verified French proficiency.",
@@ -25,8 +26,10 @@ for (const program of DATA.programs.filter(
       summers: true,
     });
     const terms = generatePlan(profile);
+    const issues=validatePlan(terms,courses,profile);
     for (const id of terms.find((t) => t.id === "pending")?.courses || []) {
       const course = courses.find((c) => c.id === id);
+      if(['ECO2315','AER3302'].includes(course.code))assert.ok(issues.some(issue=>issue.id===id&&issue.kind==='prerequisite-review'));
       assert.ok(
         conditions[course.code] && program.id !== "BBA",
         program.id + " " + track.id + ": " + course.code,

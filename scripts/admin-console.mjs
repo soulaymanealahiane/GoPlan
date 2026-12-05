@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {adminRequest} from './analytics-client.mjs';
 import {analyticsExport} from '../server/analytics-export.mjs';
 const host='127.0.0.1',port=Number(process.env.GOPLAN_DASHBOARD_PORT)||4320,origin=`http://${host}:${port}`;
-const files=new Map([['/',['index.html','text/html']],['/admin',['index.html','text/html']],['/admin/',['index.html','text/html']],['/admin/admin.js',['admin.js','text/javascript']],['/admin/admin.css',['admin.css','text/css']],['/privacy.html',['../dist/privacy.html','text/html']]]);
+const files=new Map([['/',['index.html','text/html']],['/admin',['index.html','text/html']],['/admin/',['index.html','text/html']],['/admin/admin.js',['admin.js','text/javascript']],['/admin/admin.css',['admin.css','text/css']],['/privacy.html',['../src/privacy.html','text/html']]]);
 export function allowedRequest(req){return req.headers.host===`${host}:${port}`&&(!req.headers.origin||req.headers.origin===origin)&&(!req.headers['sec-fetch-site']||['same-origin','none'].includes(req.headers['sec-fetch-site']));}
 const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');

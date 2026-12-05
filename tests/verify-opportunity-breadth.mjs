@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import O from '../dist/opportunities.js';
-import {DATA,normalizeProfile} from '../dist/planner.js';
-import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../dist/guidance.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {agentContext} from '../dist/agent-context.js';
+import O from '../src/opportunities.js';
+import {DATA,normalizeProfile} from '../src/shared/planner.js';
+import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../src/guidance.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {agentContext} from '../src/agent-context.js';
 import {advise,availableTargets,canonicalTargetKeys,opportunityRefinementPolicy} from '../server/advisor.mjs';
-import {companySizePreference,rankOpportunityTargets} from '../dist/opportunity-matching.js';
-import {exchangeScheme,companyType,companySector,opportunityLabel} from '../dist/opportunity-labels.js';
-import {experienceCards} from '../dist/views.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
+import {companySizePreference,rankOpportunityTargets} from '../src/opportunity-matching.js';
+import {exchangeScheme,companyType,companySector,opportunityLabel} from '../src/opportunity-labels.js';
+import {experienceCards} from '../src/views.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 import {researchFor} from '../server/research.mjs';
-import {createWorkbook} from '../dist/export.js';
-import {STAGE_CHANGES,GLOBAL_CHANGES,AI_REQUEST_BUDGET} from '../dist/service-policy.js';
+import {createWorkbook} from '../src/export.js';
+import {STAGE_CHANGES,GLOBAL_CHANGES,AI_REQUEST_BUDGET} from '../src/service-policy.js';
 
 const addition=JSON.parse(fs.readFileSync('data/guidance/companies-breadth-v14.json','utf8'));
 assert.equal(addition.internships.length,52);assert.equal(O.internships.length,185);
@@ -94,7 +94,7 @@ let modal='';const controller=createDashboardController({runtime,read:()=>state,
 for(let i=0;i<3;i++){await controller.click({dataset:{action:'dashboard-target',targetType:'exchanges',targetIndex:String(i)}});assert.ok(modal.includes(['Bilateral Exchange','PEL','ISEP Exchange'][i]));}
 await controller.click({dataset:{action:'dashboard-target',targetType:'internships',targetIndex:'0'}});assert.ok(modal.includes('Retail technology · Morocco'));
 assert.equal(JSON.stringify(state),before);
-const workbook=await createWorkbook(state.plan.terms,state.plan.courses,state.plan.profile,[],[],fs.readFileSync('dist/template-styles.xml','utf8'),state.plan);
+const workbook=await createWorkbook(state.plan.terms,state.plan.courses,state.plan.profile,[],[],fs.readFileSync('src/template-styles.xml','utf8'),state.plan);
 const workbookText=new TextDecoder().decode(workbook);
 for(const route of ['Bilateral Exchange','PEL','ISEP Exchange'])assert.ok(workbookText.includes(route),'The exported roadmap must retain '+route);
 

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {DATA,normalizeProfile,coursesFor,generatePlan,validatePlan} from '../dist/planner.js';
-import {degreePolicy,degreeSelectionIssues,degreeSelectionPath} from '../dist/degree-policy.js';
-import {eligibleMinors,newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {refreshMinorDraft,manualDegreePlan} from '../dist/dashboard-flow.js';
-import {acceptAdvice} from '../dist/journey-state.js';
+import {DATA,normalizeProfile,coursesFor,generatePlan,validatePlan} from '../src/shared/planner.js';
+import {degreePolicy,degreeSelectionIssues,degreeSelectionPath} from '../src/degree-policy.js';
+import {eligibleMinors,newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {refreshMinorDraft,manualDegreePlan} from '../src/dashboard-flow.js';
+import {acceptAdvice} from '../src/journey-state.js';
 import {validateDirection,directionContext} from '../server/advisor.mjs';
 import {academicEdit,requestedEdit} from '../server/edit-intent.mjs';
-import {proposeReplan} from '../dist/replanning.js';
+import {proposeReplan} from '../src/replanning.js';
 
 const requiredMinor=['BSCSC','BACS','BAIS','BSESS'];
 for(const program of DATA.programs){

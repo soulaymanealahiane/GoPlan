@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {normalizeProfile,coursesFor,generatePlan,creditsOf,fitDegreePrerequisites} from '../dist/planner.js';
-import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {refreshMinorDraft} from '../dist/dashboard-flow.js';
-import {courseDetailFacts} from '../dist/course-details.js';
+import {normalizeProfile,coursesFor,generatePlan,creditsOf,fitDegreePrerequisites} from '../src/shared/planner.js';
+import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {refreshMinorDraft} from '../src/dashboard-flow.js';
+import {courseDetailFacts} from '../src/course-details.js';
 import {validateDetails} from '../server/advisor.mjs';
 
 const profile=normalizeProfile({program:'BSCSC',track:'SE',minor:'business-administration'}),courses=coursesFor(profile),econ=courses.find(c=>c.code==='EGR2302');

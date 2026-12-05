@@ -6,7 +6,7 @@ Use Node.js 22.13+ and pnpm 11.19.0. Install with `pnpm install --frozen-lockfil
 
 - Keep credentials and real student data out of code, fixtures, issues and screenshots.
 - Work on a feature branch. Do not rewrite shared history or force-push collaborators' branches.
-- `dist/` contains authored frontend source. Only `dist/server/` and `dist/.openai/` are build outputs.
+- `src/` contains authored frontend source. Use `src/shared/` for shared academic planning logic. `dist/` holds build output and deployment-only assets.
 - Preserve saved-plan compatibility and account ownership checks.
 
 ## Validation

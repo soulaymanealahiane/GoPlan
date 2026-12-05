@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import {advise as realAdvise,availableTargets} from '../server/advisor.mjs';
 const advise=(input,env,fetcher)=>realAdvise(input,{...env,GOPLAN_TOKEN_COUNTER:async body=>Math.ceil(JSON.stringify(body).length/4)},fetcher);
 import {extractResearch,searchEvidence,publicUrl,researchFor} from '../server/research.mjs';
-import {agentContext,feedbackFor} from '../dist/agent-context.js';
-import {acceptAdvice,adviceFingerprint} from '../dist/journey-state.js';
-import {newJourney,emptyWorkspace,validateSavedWorkspace,makePlan} from '../dist/guidance.js';
-import {journeyView,planView} from '../dist/views.js';
+import {agentContext,feedbackFor} from '../src/agent-context.js';
+import {acceptAdvice,adviceFingerprint} from '../src/journey-state.js';
+import {newJourney,emptyWorkspace,validateSavedWorkspace,makePlan} from '../src/guidance.js';
+import {journeyView,planView} from '../src/views.js';
 const env={OPENAI_API_KEY:'fixture',OPENAI_WEB_RESEARCH:'off'};
 const j=newJourney();j.profile.track='AI';j.questionnaire={ambitions:'Build useful software for Moroccan merchants.',activities:'Develop products and investigate data.',strengths:'Mathematics and programming.'};
 j.refinements={targets:'Add startups, keep exchange institutions.'};j.agentChoices={'bscsc-free-1':'MTH2304'};j.profile.choices={'bscsc-free-1':'MTH2304','bscsc-free-2':'CSC3331'};
@@ -76,7 +76,7 @@ const focused=await researchFor({profile:j.profile,questionnaire:j.questionnaire
  return openaiFixture(payload({companies:[],facts:[marketFact]}));
 });
 assert.equal(focused.status,'unavailable');assert.equal(focusedCalls,2);assert.equal(focused.facts.length,0);
-const {researchView}=await import('../dist/journey-view.js');
+const {researchView}=await import('../src/journey-view.js');
 assert.ok(researchView(budgetStopped,'direction').includes('data-research-stage="direction"'));
 assert.ok(!researchView(budgetStopped).includes('data-research-stage'));
 // A research fallback is not cached; a subsequent successful search is cached.
@@ -85,7 +85,7 @@ const {localDatabase}=await import('../server/local-db.mjs'),{testSession}=await
 const apiDB=localDatabase(':memory:'),researchSession=await testSession(apiDB,'research-fixture');
 const serviceActions=await serviceFixture(apiDB,'research-fixture');
 const apiEnv={...env,DB:apiDB,GOPLAN_TOKEN_COUNTER:async()=>8000,OPENAI_WEB_RESEARCH:'on',OPENAI_DIRECTION_RESEARCH:'on',AI_ACCESS_CODE:'research-fixture'};
-const directionValue={kind:'recommend',summary:'A provisional software direction.',themes:['Software'],questions:[],academic:{program:'BSCSC',track:'SE',secondTrack:'',minor:'',rationale:'Fits the stated programming work.',focusRationale:'Software foundations.',secondFocusRationale:'Keep workload manageable.',minorRationale:'Leave open.'},tradeoffs:[],assessment:Object.keys((await import('../dist/evidence.js')).AXES).map(axis=>({axis,explanation:'A qualified inference from the supplied interests and evidence.',answerIds:['activities'],evidenceIds:[]})),update:{summary:'Recommended a direction.',changes:[],limitations:[]}};
+const directionValue={kind:'recommend',summary:'A provisional software direction.',themes:['Software'],questions:[],academic:{program:'BSCSC',track:'SE',secondTrack:'',minor:'',rationale:'Fits the stated programming work.',focusRationale:'Software foundations.',secondFocusRationale:'Keep workload manageable.',minorRationale:'Leave open.'},tradeoffs:[],assessment:Object.keys((await import('../src/evidence.js')).AXES).map(axis=>({axis,explanation:'A qualified inference from the supplied interests and evidence.',answerIds:['activities'],evidenceIds:[]})),update:{summary:'Recommended a direction.',changes:[],limitations:[]}};
 const apiRequest=(action=serviceActions[0])=>new Request('https://planwithgoplan.com/api/advice',{method:'POST',headers:{Origin:'https://planwithgoplan.com','Content-Type':'application/json',...researchSession,'X-GoPlan-Session':'research-cache-regression-20261005'},body:JSON.stringify({...newJourney(),serviceAction:action,stage:'direction',flowVersion:5,questionnaire:j.questionnaire})});
 let apiCalls=0;
 const apiFetch=async(_,init)=>{

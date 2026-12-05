@@ -1,6 +1,6 @@
 import {serviceEntitlement,serviceOwner,allowanceView} from './service-allowance.mjs';
 import {accountIdentity} from './auth.mjs';
-import {validateSavedWorkspace} from '../dist/guidance.js';
+import {validateSavedWorkspace} from '../src/guidance.js';
 import {hash} from './feedback.mjs';
 import {privateHeaders} from './admin-auth.mjs';
 import {purgeTestArchives} from './test-reset.mjs';

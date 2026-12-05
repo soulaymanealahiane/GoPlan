@@ -1,12 +1,12 @@
-import {DATA,normalizeProfile,coursesFor,fitDegreePrerequisites,termOrder} from '../dist/planner.js';
-import {eligibleMinors,suggestChoices,tagsForText,preferenceWeights} from '../dist/guidance.js';
-import {courseOptions} from '../dist/course-options.js';
-import {prerequisiteCoverage} from '../dist/course-eligibility.js';
-import {academicChanges} from '../dist/edit-updates.js';
-import {AXES} from '../dist/evidence.js';
-import {isFreeSlot} from '../dist/prerequisite-slots.js';
-import {checkedMinorPlan} from '../dist/minor-plan.js';
-import {degreePolicy,degreeSelectionIssues} from '../dist/degree-policy.js';
+import {DATA,normalizeProfile,coursesFor,fitDegreePrerequisites,termOrder} from '../src/shared/planner.js';
+import {eligibleMinors,suggestChoices,tagsForText,preferenceWeights} from '../src/guidance.js';
+import {courseOptions} from '../src/course-options.js';
+import {prerequisiteCoverage} from '../src/course-eligibility.js';
+import {academicChanges} from '../src/edit-updates.js';
+import {AXES} from '../src/evidence.js';
+import {isFreeSlot} from '../src/prerequisite-slots.js';
+import {checkedMinorPlan} from '../src/minor-plan.js';
+import {degreePolicy,degreeSelectionIssues} from '../src/degree-policy.js';
 
 const words=s=>String(s||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const edit=/\b(?:change|switch|replace|swap|set|add|remove|drop|choose|select|recommend|suggest|find|identify|pick|implement|apply|rebuild|redo|reorder|rerank|rebalance|move|reduce|increase|make|update|use|want|prefer)\b/i;

@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
-import {normalizeProfile} from '../dist/planner.js';
-import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace,planIssues} from '../dist/guidance.js';
-import {previousFor} from '../dist/agent-context.js';
-import {mergeScheduling,courseAvailability} from '../dist/course-availability.js';
-import {replanSnapshot,proposeReplan} from '../dist/replanning.js';
-import {parseOfferingCodes,offeringChanges,offeringEditor,loadOfferingEditor,availabilityAssessmentView} from '../dist/offering-view.js';
-import {createWorkbook} from '../dist/export.js';
+import {normalizeProfile} from '../src/shared/planner.js';
+import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace,planIssues} from '../src/guidance.js';
+import {previousFor} from '../src/agent-context.js';
+import {mergeScheduling,courseAvailability} from '../src/course-availability.js';
+import {replanSnapshot,proposeReplan} from '../src/replanning.js';
+import {parseOfferingCodes,offeringChanges,offeringEditor,loadOfferingEditor,availabilityAssessmentView} from '../src/offering-view.js';
+import {createWorkbook} from '../src/export.js';
 import {advise as realAdvise,availableTargets,mergeResearchTargets} from '../server/advisor.mjs';
 const advise=(input,env,fetcher)=>realAdvise(input,{...env,GOPLAN_TOKEN_COUNTER:async body=>Math.ceil(JSON.stringify(body).length/4)},fetcher);
 
@@ -62,7 +62,7 @@ await test('Offerings survive JSON/cloud workspace validation and invalid backup
 });
 
 await test('Export includes student offering reports, scope and unconfirmed-registration context',async()=>{
- const styles=fs.readFileSync(new URL('./dist/template-styles.xml',new URL('../',import.meta.url)),'utf8');
+ const styles=fs.readFileSync(new URL('./src/template-styles.xml',new URL('../',import.meta.url)),'utf8');
  const bytes=await createWorkbook(savedPlan.terms,savedPlan.courses,savedPlan.profile,[],planIssues(savedPlan),styles,savedPlan);
  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),decoder=new TextDecoder();
  let offset=0,details='';

@@ -32,3 +32,5 @@ Configure a Turnstile widget for each live sign-in hostname and set TURNSTILE_SI
 Confirm applicable CNDP formalities, processing locations and transfer basis with the university privacy officer before enabling a roster pilot. Preserve historical feedback under the existing retention policy. Remove retired feedback tables only after the data owner confirms retention has expired and the reviewed-corrections reader has been retired.
 
 The academic build starts from `data/academic/catalogue.json` and applies reviewed corrections before calculating its content version. Use `pnpm build:opportunities` to regenerate the evidence module from `data/guidance/opportunities.json`. The older opportunity inputs preserve provenance and regression fixtures.
+
+The Worker build uses `src/` for authored browser files and emits `dist/server/index.js` plus hosting metadata. The standalone browser bundle keeps structured planning rules and requests source excerpts page by page. Excel export loads its own hashed chunk when requested. Keep the deployment workbook extracts and AUI logo at their existing private paths in `dist/`.

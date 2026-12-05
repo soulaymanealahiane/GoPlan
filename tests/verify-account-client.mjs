@@ -1,11 +1,11 @@
 import {testSession} from '../tests/session-fixture.mjs';
 import assert from 'node:assert/strict';
-import {createAccountWorkspace} from '../dist/accounts.js';
+import {createAccountWorkspace} from '../src/accounts.js';
 import {resetStudentTest} from '../server/test-reset.mjs';
-import {newcomerWorkspace} from '../dist/dashboard-flow.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {emptyWorkspace} from '../dist/guidance.js';
+import {newcomerWorkspace} from '../src/dashboard-flow.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {emptyWorkspace} from '../src/guidance.js';
 import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 const DB=localDatabase(':memory:'),env={DB},base='https://planwithgoplan.com';let user='first',offline=false;

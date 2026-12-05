@@ -15,8 +15,8 @@ function check(html,label){
  assert.equal(scripts.filter(src=>/googletagmanager\.com\/(?:gtm|gtag)/.test(src)).length,1,label+': no second Google loader');
  assert.equal([...html.matchAll(/gtag\('js', new Date\(\)\)/g)].length,1,label+': exactly one initialization');
 }
-const pages=(await fs.readdir(new URL('./dist/',new URL('../',import.meta.url)))).filter(f=>f.endsWith('.html'));
-for(const file of pages)check(await fs.readFile(new URL('./dist/'+file,new URL('../',import.meta.url)),'utf8'),file);
+const pages=(await fs.readdir(new URL('./src/',new URL('../',import.meta.url)))).filter(f=>f.endsWith('.html'));
+for(const file of pages)check(await fs.readFile(new URL('./src/'+file,new URL('../',import.meta.url)),'utf8'),file);
 check(await fs.readFile(new URL('./admin/index.html',new URL('../',import.meta.url)),'utf8'),'owner operations');
 
 const DB=localDatabase(':memory:'),env={DB,ADMIN_EMAILS:'tag-owner@example.invalid'},base='https://planwithgoplan.com/admin';

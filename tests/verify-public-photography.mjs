@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const read=file=>fs.readFileSync(new URL(file,new URL('../',import.meta.url)),'utf8');
-const home=read('./dist/index.html');
-assert.equal(home,read('./dist/site-home.html'),'Both public homepage routes show the approved photo design');
+const home=read('./src/index.html');
+assert.equal(home,read('./src/site-home.html'),'Both public homepage routes show the approved photo design');
 const images=[...home.matchAll(/<img\b[^>]*\bsrc="(\/photo-[^"]+)"[^>]*>/g)];
 assert.equal(images.length,7,'All seven approved scene photographs are on the page');
 for(const [tag,source] of images){
@@ -12,7 +12,7 @@ for(const [tag,source] of images){
  assert.match(tag,/\bwidth="\d+"/);
  assert.match(tag,/\bheight="\d+"/);
  assert.ok(!source.slice(1).includes('/'),'Photo URLs match the Worker flat asset routing');
- const bytes=fs.readFileSync(new URL('./dist'+source,new URL('../',import.meta.url)));
+ const bytes=fs.readFileSync(new URL('./src'+source,new URL('../',import.meta.url)));
  assert.equal(bytes.toString('ascii',0,4),'RIFF');
  assert.equal(bytes.toString('ascii',8,12),'WEBP');
 }
@@ -25,7 +25,7 @@ assert.deepEqual([...possibilities.matchAll(/<li>(.*?)<\/li>/g)].map(m=>m[1]).so
 assert.doesNotMatch(home,/<video\b/,'The approved release retains the still hero');
 
 // Motion preferences and older browsers must never hide the photo content.
-const motion=read('./dist/photo-landing.js');
+const motion=read('./src/photo-landing.js');
 for(const reduced of [true,false]){
  const context={matchMedia:()=>({matches:reduced}),window:{}};
  vm.runInNewContext(motion,context);

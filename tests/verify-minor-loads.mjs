@@ -1,12 +1,12 @@
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 import assert from 'node:assert/strict';
-import {normalizeProfile,coursesFor,generatePlan,limits,validatePlan} from '../dist/planner.js';
-import {minorSummary} from '../dist/minor-summary.js';
-import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../dist/guidance.js';
-import {journeyView,planView,minorChecklistView} from '../dist/views.js';
-import {acceptAdvice,adviceFingerprint} from '../dist/journey-state.js';
-import {editJourney,buildProposal} from '../dist/workspace-flow.js';
-import {replanSnapshot,proposeReplan} from '../dist/replanning.js';
+import {normalizeProfile,coursesFor,generatePlan,limits,validatePlan} from '../src/shared/planner.js';
+import {minorSummary} from '../src/minor-summary.js';
+import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../src/guidance.js';
+import {journeyView,planView,minorChecklistView} from '../src/views.js';
+import {acceptAdvice,adviceFingerprint} from '../src/journey-state.js';
+import {editJourney,buildProposal} from '../src/workspace-flow.js';
+import {replanSnapshot,proposeReplan} from '../src/replanning.js';
 import {advise as realAdvise,detailsContext} from '../server/advisor.mjs';
 const advise=(input,env,fetcher)=>realAdvise(input,{...env,GOPLAN_TOKEN_COUNTER:async body=>Math.ceil(JSON.stringify(body).length/4)},fetcher);
 

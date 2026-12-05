@@ -16,7 +16,7 @@ import {
   unsupportedOperation,
   requestedOperation,
   capabilityResponse,
-} from "../dist/agent-capabilities.js";
+} from "../src/agent-capabilities.js";
 import { approvedCorrections } from "./feedback.mjs";
 import {
   EVENTS,

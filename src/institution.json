@@ -1,0 +1,326 @@
+{
+  "id": "aui",
+  "calendar": [
+    "Spring",
+    "Summer",
+    "Fall"
+  ],
+  "fieldwork": [
+    "EGR4300",
+    "INT4301",
+    "INT4001",
+    "INT4012"
+  ],
+  "finalCourses": [
+    "GBU4101",
+    "MGT4301"
+  ],
+  "internshipYearOffset": 3,
+  "schools": {
+    "BBA": "SBA",
+    "BSCSC": "SSE",
+    "BSGE": "SSE",
+    "BSRESE": "SSE",
+    "BSEMS": "SSE",
+    "BACS": "SSAH",
+    "BAIS": "SSAH",
+    "BSESS": "SSAH"
+  },
+  "fieldworkSource": "AUI academic catalogue and program-specific internship registration requirements",
+  "rulePatches": {
+    "INT4011": {
+      "minCredits": 72,
+      "review": true
+    },
+    "INT4012": {
+      "all": [
+        "INT4011"
+      ],
+      "any": [
+        "FRN3210",
+        "FRN3310"
+      ],
+      "review": true
+    },
+    "INT4302": {
+      "all": [
+        "INT4012"
+      ],
+      "review": true
+    },
+    "INT4301": {
+      "all": [
+        "INT4001",
+        "GBU3203",
+        "ACC3201"
+      ],
+      "minCredits": 90,
+      "review": true
+    },
+    "GBU3203": {
+      "minCredits": 60
+    },
+    "MGT4301": {
+      "all": [
+        "INT4301",
+        "MGT3301"
+      ],
+      "finalTerm": true,
+      "review": true
+    },
+    "FYE1101": {
+      "review": false
+    },
+    "FAS0210": {
+      "review": false
+    },
+    "FYE1102": {
+      "all": [
+        "FYE1101"
+      ],
+      "review": false
+    }
+  },
+  "loads": {
+    "undergraduate": {
+      "regular": {
+        "defaultCount": 5,
+        "maximum": 6,
+        "credits": {
+          "standard": 17,
+          "maximum": 20
+        }
+      },
+      "summer": {
+        "defaultCount": 2,
+        "maximum": 3,
+        "credits": {
+          "standard": 7,
+          "maximum": 10
+        }
+      }
+    },
+    "graduate": {
+      "regular": {
+        "defaultCount": 4,
+        "maximum": 4,
+        "credits": {
+          "standard": 12,
+          "maximum": 12
+        }
+      },
+      "summer": {
+        "defaultCount": 2,
+        "maximum": 2,
+        "credits": {
+          "standard": 7,
+          "maximum": 7
+        }
+      }
+    }
+  },
+  "languageCenterTerms": [
+    0,
+    1,
+    2
+  ],
+  "priority": {
+    "FAS0210": 100,
+    "FYE1101": 90,
+    "FYE1102": 90
+  },
+  "loadSource": "AUI academic catalogue and program-sheet registration policies",
+  "name": "AUI",
+  "nativeCampusOnly": [
+    "GBU3302",
+    "GBU3203",
+    "GBU4101",
+    "MGT4301"
+  ],
+  "frenchInternshipCourses": [
+    "FRN3210",
+    "FRN3310"
+  ],
+  "graduationTarget": {
+    "years": 4,
+    "regularSeason": "Spring"
+  },
+  "schoolPrerequisites": {
+    "source": {
+      "file": "BBA-Program-sheet-Nov-2025 (5).pdf",
+      "page": 4
+    },
+    "sharedCourseCodes": [
+      "FIN3301",
+      "MGT3301",
+      "MKT3301"
+    ],
+    "bySchool": {
+      "SBA": {
+        "all": [
+          "ACC2302",
+          "ECO2302"
+        ],
+        "any": []
+      },
+      "SSE": {
+        "all": [
+          "ACC2301",
+          "EGR2302"
+        ],
+        "any": []
+      },
+      "SSAH": {
+        "all": [
+          "ACC2301",
+          "ECO2302"
+        ],
+        "any": []
+      }
+    },
+    "byProgram": {
+      "BBA": {
+        "ACC2301": {
+          "all": [],
+          "any": [
+            "MTH1305",
+            "MTH1304",
+            "MTH1311",
+            "MTH1303"
+          ]
+        },
+        "ACC2302": {
+          "all": [],
+          "any": [
+            "ACC2301",
+            "EGR2391"
+          ]
+        },
+        "ACC3201": {
+          "all": [
+            "ACC2302"
+          ],
+          "any": [],
+          "minCredits": 60
+        },
+        "ECO2301": {
+          "all": [],
+          "any": [
+            "MTH1305",
+            "MTH1304",
+            "MTH1311",
+            "MTH1303"
+          ]
+        },
+        "ECO2302": {
+          "all": [
+            "ECO2301"
+          ],
+          "any": []
+        },
+        "GBU2301": {
+          "all": [],
+          "any": [
+            "MTH1305",
+            "MTH1304",
+            "MTH1311",
+            "MTH1303"
+          ]
+        },
+        "GBU3302": {
+          "minCredits": 60
+        },
+        "GBU3203": {
+          "minCredits": 60
+        },
+        "GBU3311": {
+          "all": [
+            "GBU2301"
+          ],
+          "any": []
+        },
+        "GBU4101": {
+          "minCredits": 90,
+          "finalTerm": true
+        },
+        "INT4301": {
+          "all": [
+            "GBU3203",
+            "ACC3201"
+          ],
+          "any": [],
+          "minCredits": 90
+        },
+        "MGT3302": {
+          "all": [
+            "MGT3301",
+            "MKT3301",
+            "FIN3301"
+          ],
+          "any": []
+        },
+        "MGT4303": {
+          "all": [
+            "MGT3301"
+          ],
+          "any": [
+            "GBU3311",
+            "MTH3301"
+          ]
+        },
+        "MGT4301": {
+          "all": [
+            "INT4301",
+            "MGT3301"
+          ],
+          "any": [],
+          "finalTerm": true
+        },
+        "MIS3301": {
+          "all": [
+            "MGT3301"
+          ],
+          "any": [
+            "CSC1300",
+            "CSC1401"
+          ]
+        }
+      }
+    }
+  },
+  "prerequisiteReviews": {
+    "AER3302": {
+      "program": "BSGE",
+      "reason": "AUI lists EGR3301 as the Aerodynamics prerequisite and describes EGR3401 as a different-credit Fluid Mechanics course. Ask AUI which course code your programme accepts.",
+      "sources": [
+        {
+          "file": "aui academic catalogue.pdf",
+          "pages": [
+            196,
+            203,
+            233
+          ]
+        }
+      ]
+    },
+    "ECO2315": {
+      "program": "BSESS",
+      "reason": "The Environmental Economics prerequisite lists STA2401. This degree roadmap includes STA2301. Ask AUI whether STA2301 satisfies the prerequisite.",
+      "sources": [
+        {
+          "file": "aui academic catalogue.pdf",
+          "pages": [
+            228,
+            295
+          ]
+        },
+        {
+          "file": "bachelor of science in environmental studies.pdf",
+          "pages": [
+            4
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { scrubStudentInput } from "../server/privacy-filter.mjs";
 import assert from "node:assert/strict";
 import { localDatabase } from "../server/local-db.mjs";
 import { reservePlatformBudget } from "../server/platform-budget.mjs";
-import { followsSeason } from "../dist/term-sequence.js";
+import { followsSeason } from "../src/shared/term-sequence.js";
 const DB = localDatabase(":memory:");
 const env = { DB, GOPLAN_MONTHLY_AI_CENTS: 50, GOPLAN_DEMO_AI_REQUESTS: 1 };
 const charge = (user, id, month = "2026-12") =>

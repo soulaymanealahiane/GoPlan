@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {DATA,normalizeProfile,programFor} from '../dist/planner.js';
-import {degreePolicy,degreeSelectionPath} from '../dist/degree-policy.js';
-import {degreeChoiceFields,changeDegreeChoice,retainManualDirection} from '../dist/degree-choice-view.js';
-import {eligibleMinors,newJourney} from '../dist/guidance.js';
-import {journeyView} from '../dist/journey-view.js';
-import {dashboardView,dashboardReady} from '../dist/dashboard-view.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
+import {DATA,normalizeProfile,programFor} from '../src/shared/planner.js';
+import {degreePolicy,degreeSelectionPath} from '../src/degree-policy.js';
+import {degreeChoiceFields,changeDegreeChoice,retainManualDirection} from '../src/degree-choice-view.js';
+import {eligibleMinors,newJourney} from '../src/guidance.js';
+import {journeyView} from '../src/journey-view.js';
+import {dashboardView,dashboardReady} from '../src/dashboard-view.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
 const render=p=>degreeChoiceFields(p,{program:programFor(p),minorOptions:eligibleMinors(p)});
 for(const degree of DATA.programs){
  const policy=degreePolicy(degree);

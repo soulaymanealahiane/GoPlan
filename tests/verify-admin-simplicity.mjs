@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
-import {offerSummary} from '../dist/university-offer.js';
+import {offerSummary} from '../src/university-offer.js';
 
 const html=await readFile(new URL('./admin/index.html',new URL('../',import.meta.url)),'utf8');
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);

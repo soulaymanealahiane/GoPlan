@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {findPlanCourses,courseFinder} from '../dist/course-finder.js';
-import {newJourney,makePlan,emptyWorkspace} from '../dist/guidance.js';
-import {normalizeProfile,coursesFor} from '../dist/planner.js';
-import {currentCourse} from '../dist/course-details.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {semesterBoard} from '../dist/semester-board.js';
+import {findPlanCourses,courseFinder} from '../src/course-finder.js';
+import {newJourney,makePlan,emptyWorkspace} from '../src/guidance.js';
+import {normalizeProfile,coursesFor} from '../src/shared/planner.js';
+import {currentCourse} from '../src/course-details.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {semesterBoard} from '../src/semester-board.js';
 const j=newJourney();j.profile=normalizeProfile({program:'BSCSC',track:'SE'});const plan=makePlan(j);plan.finalizedAt=new Date().toISOString();
 const programming=plan.courses.find(c=>c.code==='CSC1401'),arabic=plan.courses.find(c=>c.id.endsWith('-arabic')),calculus=plan.courses.find(c=>c.code==='MTH1311');
 for(const term of plan.terms)term.courses=term.courses.filter(id=>id!==arabic.id);const pending=plan.terms.find(t=>t.id==='pending');if(pending)pending.courses.push(arabic.id);else plan.terms.push({id:'pending',season:'Needs placement',courses:[arabic.id]});

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {normalizeProfile,coursesFor,programFor} from '../dist/planner.js';
-import {courseGroups} from '../dist/course-groups.js';
-import {academicChanges} from '../dist/edit-updates.js';
-import {createWorkbook} from '../dist/export.js';
-import {degreeChoiceFields,changeDegreeChoice} from '../dist/degree-choice-view.js';
-const styles=await fs.readFile(new URL('./dist/template-styles.xml',new URL('../',import.meta.url)),'utf8');
+import {normalizeProfile,coursesFor,programFor} from '../src/shared/planner.js';
+import {courseGroups} from '../src/course-groups.js';
+import {academicChanges} from '../src/edit-updates.js';
+import {createWorkbook} from '../src/export.js';
+import {degreeChoiceFields,changeDegreeChoice} from '../src/degree-choice-view.js';
+const styles=await fs.readFile(new URL('./src/template-styles.xml',new URL('../',import.meta.url)),'utf8');
 function unzip(bytes){const b=Buffer.from(bytes),files={};for(let offset=0;offset+4<b.length&&b.readUInt32LE(offset)===0x04034b50;){const size=b.readUInt32LE(offset+18),n=b.readUInt16LE(offset+26),extra=b.readUInt16LE(offset+28),start=offset+30+n+extra;files[b.subarray(offset+30,offset+30+n).toString()]=b.subarray(start,start+size).toString();offset=start+size;}return files;}
 // Explicit terminology in the supplied current CS/BBA sheets and engineering flowcharts.
 for(const [program,track,other,label,minor] of [['BBA','FIN','MKT','Concentration','mathematics'],['BSCSC','SE','AI','Specialization','business-administration'],['BSEMS','FINANCE','DSS','Thematic area',''],['BSGE','ME','CS','Thematic area','']]){

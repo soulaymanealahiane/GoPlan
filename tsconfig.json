@@ -10,8 +10,12 @@
     "skipLibCheck": true
   },
   "include": [
-    "dist/term-sequence.js",
-    "dist/course-placement.js",
-    "dist/academic-types.d.ts"
+    "src/shared/term-sequence.js",
+    "src/shared/course-placement.js",
+    "src/shared/academic-types.d.ts",
+    "src/html-escape.js",
+    "src/service-policy.js",
+    "server/privacy-filter.mjs",
+    "server/source-pages.mjs"
   ]
 }

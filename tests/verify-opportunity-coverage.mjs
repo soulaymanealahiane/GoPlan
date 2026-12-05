@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import OPPORTUNITIES from '../dist/opportunities.js';
-import {DATA} from '../dist/planner.js';
+import OPPORTUNITIES from '../src/opportunities.js';
+import {DATA} from '../src/shared/planner.js';
 import {availableTargets,advise,canonicalTargetKeys} from '../server/advisor.mjs';
 import {rankOpportunityTargets,opportunityInterests} from '../server/opportunity-matching.mjs';
-import {newJourney} from '../dist/guidance.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {agentContext} from '../dist/agent-context.js';
+import {newJourney} from '../src/guidance.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {agentContext} from '../src/agent-context.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 
 const source=JSON.parse(fs.readFileSync('data/guidance/exchanges-v4.json','utf8'));

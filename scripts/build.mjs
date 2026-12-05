@@ -2,10 +2,12 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { build } from "esbuild";
+import { browserData } from "./browser-data.mjs";
 const root = path.resolve(import.meta.dirname, ".."),
-  dist = path.join(root, "dist");
+  dist = path.join(root, "dist"),
+  src = path.join(root, "src");
 const publicFiles = fs
-  .readdirSync(dist, { withFileTypes: true })
+  .readdirSync(src, { withFileTypes: true, recursive: true })
   .filter(
     (e) =>
       e.isFile() &&
@@ -28,13 +30,28 @@ const mime = {
 // Self-contained Worker output works without provider-specific asset bindings.
 const assets = Object.fromEntries(
   publicFiles.map((f) => [
-    "/" + f.name,
+    "/" +
+      path
+        .relative(src, path.join(f.parentPath, f.name))
+        .split(path.sep)
+        .join("/"),
     {
       mime: mime[f.name.split(".").at(-1)],
-      base64: fs.readFileSync(path.join(dist, f.name)).toString("base64"),
+      base64: fs
+        .readFileSync(path.join(f.parentPath, f.name))
+        .toString("base64"),
     },
   ]),
 );
+// Sites retains these deployment-only inputs at their existing paths.
+for (const filename of ["source-pages.json", "aui-logo.png"]) {
+  const file = path.join(dist, filename);
+  if (fs.existsSync(file))
+    assets["/" + filename] = {
+      mime: mime[path.extname(filename).slice(1)],
+      base64: fs.readFileSync(file).toString("base64"),
+    };
+}
 for (const f of [
   "index.html",
   "admin.js",
@@ -46,23 +63,37 @@ for (const f of [
     mime: mime[f.split(".").at(-1)],
     base64: fs.readFileSync(path.join(root, "admin", f)).toString("base64"),
   };
-// Content-address the student entry bundle while retaining authored module URLs.
+// Content hashes include imported chunks, so both entry and lazy chunks are immutable.
 const bundle = await build({
-  entryPoints: [path.join(dist, "app.js")],
+  entryPoints: [path.join(src, "app.js")],
+  outdir: path.join(dist, "client"),
+  entryNames: "app.[hash]",
+  chunkNames: "chunks/[name]-[hash]",
   bundle: true,
+  splitting: true,
   minify: true,
   format: "esm",
   target: "es2022",
   write: false,
+  plugins: [browserData],
 });
-const content = bundle.outputFiles[0].contents;
 const hash = (value) => createHash("sha256").update(value).digest("base64url");
-const bundlePath = "/app." + hash(content) + ".js";
-assets[bundlePath] = {
-  mime: mime.js,
-  base64: Buffer.from(content).toString("base64"),
-  immutable: true,
-};
+let bundlePath;
+for (const { path: filename, contents } of bundle.outputFiles) {
+  const url =
+    "/" +
+    path
+      .relative(path.join(dist, "client"), filename)
+      .split(path.sep)
+      .join("/");
+  if (url.startsWith("/app.")) bundlePath = url;
+  assets[url] = {
+    mime: mime.js,
+    base64: Buffer.from(contents).toString("base64"),
+    immutable: true,
+  };
+}
+if (!bundlePath) throw Error("Missing GoPlan browser bundle");
 const demo = assets["/demo.html"];
 demo.base64 = Buffer.from(
   Buffer.from(demo.base64, "base64")
@@ -101,10 +132,15 @@ const csp = [
 const entry = `import {handleApi} from './server/api.mjs';
 import {adminPageGate,privateHeaders} from './server/admin-auth.mjs';
 import {demoPageGate} from './server/demo-access.mjs';
+import {sourcePageResponse} from './server/source-pages.mjs';
 const assets=${JSON.stringify(assets)};
+const bytesFor=asset=>asset.bytes??=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));
+let library;
+const loadLibrary=()=>{const asset=assets["/source-pages.json"];return asset?(library??=JSON.parse(new TextDecoder().decode(bytesFor(asset)))):null;};
 async function serve(request,env){
  const api=await handleApi(request,env);if(api)return api;
  const url=new URL(request.url),path=url.pathname;
+ if(path==='/academic-source')return sourcePageResponse(request,loadLibrary);
  const demoGate=await demoPageGate(request,env);if(demoGate)return demoGate;
  if(path==='/'&&url.searchParams.has('workspace')){const target=new URL('/demo',url);target.search=url.search;return Response.redirect(target.href,302);}
  const admin=path==='/admin'||path==='/admin/'||path==='/admin/index.html';
@@ -117,7 +153,7 @@ async function serve(request,env){
  const validators=(request.headers.get('If-None-Match')||'').split(',').map(value=>value.trim().replace(/^W\\//,''));
  if(validators.includes(asset.etag)||validators.includes('*')){delete headers['Content-Length'];return new Response(null,{status:304,headers});}
  if(request.method==='HEAD')return new Response(null,{headers});
- const bytes=asset.bytes??=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));
+ const bytes=bytesFor(asset);
  if(asset.mime==='video/mp4'){
   headers['Accept-Ranges']='bytes';const range=request.headers.get('Range');
   if(range&&request.method==='GET'){

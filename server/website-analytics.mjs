@@ -1,6 +1,6 @@
 import {hash} from './feedback.mjs';
 import {ownerIdentity} from './admin-auth.mjs';
-import {sanitizeTrafficAttribution,ATTRIBUTION_FIELDS} from '../dist/traffic-attribution.js';
+import {sanitizeTrafficAttribution,ATTRIBUTION_FIELDS} from '../src/traffic-attribution.js';
 
 const DAY=86400000,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const TRAFFIC_EVENTS=['nav_talk','hero_talk','campus_talk','university_talk','package_talk','closing_talk','footer_contact','form_start','demo_click','email_click','package_change'];

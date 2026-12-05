@@ -3,7 +3,7 @@ import { hybridEnabled, providerEvent } from "./jev.mjs";
 import {
   opportunityDescription,
   opportunityContextKey,
-} from "../dist/opportunity-description.js";
+} from "../src/opportunity-description.js";
 import {
   rankOpportunityTargets,
   opportunityInterests,
@@ -15,7 +15,7 @@ import { compactCourseContext } from "./course-context.mjs";
 import {
   mergeScheduling,
   analyzeCourseAvailability,
-} from "../dist/course-availability.js";
+} from "../src/course-availability.js";
 import { openaiServiceError } from "./openai-transport.mjs";
 import {
   reviewedOpportunityShortlist,
@@ -35,17 +35,17 @@ import {
   validateOpportunitySelection,
   canonicalTargetKeys,
 } from "./advisor.mjs";
-import { publicStudentContext } from "../dist/student-context.js";
-import { minorSummary } from "../dist/minor-summary.js";
-import { degreePolicy, degreeSelectionIssues } from "../dist/degree-policy.js";
+import { publicStudentContext } from "../src/student-context.js";
+import { minorSummary } from "../src/minor-summary.js";
+import { degreePolicy, degreeSelectionIssues } from "../src/degree-policy.js";
 import {
   DATA,
   normalizeProfile,
   programFor,
   coursesFor,
-} from "../dist/planner.js";
-import { releaseIneligibleChoices } from "../dist/course-eligibility.js";
-import { COURSE_RULE_CORRECTIONS } from "../dist/academic-corrections.js";
+} from "../src/shared/planner.js";
+import { releaseIneligibleChoices } from "../src/course-eligibility.js";
+import { COURSE_RULE_CORRECTIONS } from "../src/academic-corrections.js";
 import {
   unsupportedOperation,
   requestedOperation,
@@ -54,24 +54,24 @@ import {
   unsupportedModelResponse,
   validateCapabilityOutput,
   clearlySupportedOperation,
-} from "../dist/agent-capabilities.js";
-import { cleanRankings } from "../dist/preferences.js";
+} from "../src/agent-capabilities.js";
+import { cleanRankings } from "../src/preferences.js";
 import {
   QUESTIONS,
   cleanQuestionnaire,
   questionnaireGoal,
-} from "../dist/questionnaire.js";
-import { EVIDENCE, AXES, EVIDENCE_REVIEWED } from "../dist/evidence.js";
+} from "../src/questionnaire.js";
+import { EVIDENCE, AXES, EVIDENCE_REVIEWED } from "../src/evidence.js";
 import { opportunityEdits, namedOpportunities } from "./opportunity-edits.mjs";
-import { academicChanges, targetChanges } from "../dist/edit-updates.js";
-import { EDIT_SECTIONS, validateEditRoute } from "../dist/roadmap-edit.js";
+import { academicChanges, targetChanges } from "../src/edit-updates.js";
+import { EDIT_SECTIONS, validateEditRoute } from "../src/roadmap-edit.js";
 import { semesterContext } from "./semester-context.mjs";
-import { semesterUpdate } from "../dist/semester-edits.js";
+import { semesterUpdate } from "../src/semester-edits.js";
 import {
   restoreSnapshot,
   proposeReplan,
   parseTerm,
-} from "../dist/replanning.js";
+} from "../src/replanning.js";
 import {
   requestedEdit,
   enforceEditRoute,

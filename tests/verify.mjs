@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {DATA,DEFAULT_PROFILE,coursesFor,generatePlan,normalizeProfile,validatePlan,moveCourse,creditsOf,restoreState} from '../dist/planner.js';
-import {createWorkbook} from '../dist/export.js';
+import {DATA,DEFAULT_PROFILE,coursesFor,generatePlan,normalizeProfile,validatePlan,moveCourse,creditsOf,restoreState} from '../src/shared/planner.js';
+import {createWorkbook} from '../src/export.js';
 let scenarios=0;
 assert.equal(DATA.programs.length,15);
 for(const program of DATA.programs)for(const track of program.tracks.length?program.tracks:[{id:''}])for(const summers of [false,true])for(const pace of ['balanced','accelerated']){
@@ -29,7 +29,7 @@ assert.equal(creditsOf(coursesFor({program:'MBA'})),36);
 assert.equal(creditsOf(coursesFor({program:'BSGE'})),133);
 assert.ok(validatePlan(generatePlan({program:'BSGE'}),coursesFor({program:'BSGE'}),{program:'BSGE'}).some(x=>x.level==='source'));
 const cy=coursesFor({program:'BSCSC',track:'CSEC',choices:{'bscsc-csec-topic-1':'CSEC-TOPIC-1'}}).find(c=>c.id==='bscsc-csec-topic-1');assert.equal(cy.credits,1);assert.ok(cy.title.includes('Holistic'));assert.ok(cy.unresolved);assert.equal(cy.code,'');
-const styles=await fs.readFile('dist/template-styles.xml','utf8');
+const styles=await fs.readFile('src/template-styles.xml','utf8');
 await fs.mkdir('.sites-runtime',{recursive:true});
 await fs.writeFile('.sites-runtime/verified-export.xlsx',await createWorkbook(terms,cs,p,[],validatePlan(terms,cs,p),styles));
 console.log(`Passed ${scenarios} program/track/pace scenarios plus prerequisite, corequisite, duplicate, credit, storage and export checks.`);

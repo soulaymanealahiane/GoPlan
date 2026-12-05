@@ -4,7 +4,7 @@ import {
   GLOBAL_CHANGES,
   GLOBAL_REQUESTS,
   SERVICE_API_BUDGET,
-} from "../dist/service-policy.js";
+} from "../src/service-policy.js";
 import { releaseAdviserActionLease } from "./adviser-lease.mjs";
 const fail = (message, status = 403, code = "SERVICE_LIMIT") => {
   throw Object.assign(Error(message), {

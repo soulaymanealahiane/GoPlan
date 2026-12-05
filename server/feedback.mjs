@@ -1,4 +1,4 @@
-import {DATA} from '../dist/planner.js';
+import {DATA} from '../src/shared/planner.js';
 const DAY=86400000,RETENTION=90*DAY;
 const uuid=s=>typeof s==='string'&&/^[a-f0-9-]{36}$/i.test(s);
 const token=s=>typeof s==='string'&&/^[a-f0-9]{64}$/i.test(s);

@@ -1,7 +1,7 @@
 import {serviceFixture} from '../tests/service-fixture.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 import assert from 'node:assert/strict';
-import {requestAdvice,setAccessCode,hasAccessCode} from '../dist/ai-client.js';
+import {requestAdvice,setAccessCode,hasAccessCode} from '../src/ai-client.js';
 import {sanitizeRequest,validateDirection,validateDetails,availableTargets,advise as realAdvise} from '../server/advisor.mjs';
 const advise=(input,env,fetcher)=>realAdvise(input,{...env,GOPLAN_TOKEN_COUNTER:async body=>Math.ceil(JSON.stringify(body).length/4)},fetcher);
 import {fetchOpenAI} from '../server/openai-transport.mjs';
@@ -9,10 +9,10 @@ import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 const authDB=localDatabase(':memory:'),authSession=await testSession(authDB,'ai-fixture'),otherSession=await testSession(authDB,'other-ai-fixture');
-import {normalizeProfile,DATA} from '../dist/planner.js';
-import {emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {journeyView} from '../dist/views.js';
-import {needsPersonalConfirmation} from '../dist/course-options.js';
+import {normalizeProfile,DATA} from '../src/shared/planner.js';
+import {emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {journeyView} from '../src/views.js';
+import {needsPersonalConfirmation} from '../src/course-options.js';
 
 const input={stage:'direction',level:'undergraduate',goal:'I want to develop fraud detection software for digital payments.'};
 const direction={kind:'recommend',summary:'Software engineering for financial products.',themes:['Payment security'],questions:[],academic:{program:'BSCSC',track:'SE',secondTrack:'AI',minor:'mathematics',rationale:'Build the software.',focusRationale:'Engineer reliable systems.',secondFocusRationale:'Understand detection models.',minorRationale:'Strengthen quantitative foundations; Individual Minor approval is needed.'},tradeoffs:['Mathematics needs an approved final elective.']};
@@ -112,7 +112,7 @@ try{
  setAccessCode('valid-fixture');assert.equal(stored.has('goplan-verified-demo-access'),false);
  globalThis.fetch=async()=>openaiFixture({summary:'Accepted'});await requestAdvice('direction',journey);
  assert.equal(stored.get('goplan-verified-demo-access'),'valid-fixture');
- const reloaded=await import('../dist/ai-client.js?auth-reload-test');assert.equal(reloaded.hasAccessCode(),true);
+ const reloaded=await import('../src/ai-client.js?auth-reload-test');assert.equal(reloaded.hasAccessCode(),true);
  globalThis.fetch=async()=>openaiFixture({code:'ACCESS_REQUIRED'},{status:401});await assert.rejects(()=>reloaded.requestAdvice('direction',journey));assert.equal(reloaded.hasAccessCode(),false);assert.equal(stored.has('goplan-verified-demo-access'),false);
 }finally{setAccessCode('');globalThis.fetch=authFetch;if(authStorage===undefined)delete globalThis.sessionStorage;else globalThis.sessionStorage=authStorage;}
 console.log('Passed legacy credential invalidation, no demo-code controls, preserved questionnaire and expired-session recovery.');

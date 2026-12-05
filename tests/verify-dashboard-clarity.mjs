@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {academicCombination,dashboardView} from '../dist/dashboard-view.js';
-import {QUESTIONS} from '../dist/questionnaire.js';
-import {QUICK_CHOICES,questionnaireCard} from '../dist/question-cards.js';
-import {DATA,normalizeProfile} from '../dist/planner.js';
-import {newJourney,makePlan,emptyWorkspace} from '../dist/guidance.js';
+import {academicCombination,dashboardView} from '../src/dashboard-view.js';
+import {QUESTIONS} from '../src/questionnaire.js';
+import {QUICK_CHOICES,questionnaireCard} from '../src/question-cards.js';
+import {DATA,normalizeProfile} from '../src/shared/planner.js';
+import {newJourney,makePlan,emptyWorkspace} from '../src/guidance.js';
 
 // A structurally changed plan must name every selected component, including
 // the second specialization that previously disappeared from Your space.

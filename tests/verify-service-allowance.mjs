@@ -1,10 +1,10 @@
 import {handleApi} from '../server/api.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
-import {emptyWorkspace} from '../dist/guidance.js';
+import {emptyWorkspace} from '../src/guidance.js';
 import assert from 'node:assert/strict';
 import {localDatabase} from '../server/local-db.mjs';
 import {serviceEntitlement,allowanceView,beginServiceAction,advanceService,reserveServiceCall,recoverInitialTargets} from '../server/service-allowance.mjs';
-import {SERVICE_STAGES,SERVICE_API_BUDGET,SERVICE_PRICE,AI_REQUEST_BUDGET} from '../dist/service-policy.js';
+import {SERVICE_STAGES,SERVICE_API_BUDGET,SERVICE_PRICE,AI_REQUEST_BUDGET} from '../src/service-policy.js';
 const db=localDatabase(':memory:'),uid='package-student',other='other-student';
 const begin=(kind,step,id=crypto.randomUUID())=>beginServiceAction(db,uid,{id,kind,step});
 assert.equal(SERVICE_API_BUDGET,10);assert.equal(SERVICE_PRICE,12);

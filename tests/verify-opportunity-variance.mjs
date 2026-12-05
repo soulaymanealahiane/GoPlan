@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import OPPORTUNITIES from '../dist/opportunities.js';
+import OPPORTUNITIES from '../src/opportunities.js';
 import {availableTargets,advise} from '../server/advisor.mjs';
 import {rankOpportunityTargets,opportunityInterests} from '../server/opportunity-matching.mjs';
-import {requestAdvice} from '../dist/ai-client.js';
-import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../dist/guidance.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {agentContext} from '../dist/agent-context.js';
+import {requestAdvice} from '../src/ai-client.js';
+import {newJourney,makePlan,validateSavedWorkspace,emptyWorkspace} from '../src/guidance.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {agentContext} from '../src/agent-context.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 assert.equal(OPPORTUNITIES.internships.length,185);assert.equal(OPPORTUNITIES.exchanges.length,38);
 const original=JSON.parse(fs.readFileSync('data/guidance/exchanges-v4.json','utf8')),expansion=JSON.parse(fs.readFileSync('data/guidance/opportunities-expansion-v12.json','utf8'));

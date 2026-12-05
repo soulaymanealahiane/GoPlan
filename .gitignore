@@ -6,9 +6,7 @@ node_modules/
 .env
 .env.*
 !.env.example
-dist/server/
-dist/client/
-dist/.openai/
+dist/
 # Public release hygiene
 *.sqlite
 *.sqlite-*

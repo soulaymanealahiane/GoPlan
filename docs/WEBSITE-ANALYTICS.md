@@ -4,7 +4,7 @@ The owner-only **Website traction** section at `/admin` separates public-site ac
 
 ## Collection and interpretation
 
-`dist/website-analytics.js` starts automatically on supported public pages. There is no consent dialog, Analytics choices button or consent requirement in new measurement payloads. Obsolete local consent preferences are removed on load. DNT/GPC, known bot user agents, local collection and signed-in owners remain excluded. Owner exclusions are enforced by the server. No third-party tracking account, script or new credential is required. Set `WEBSITE_ANALYTICS_ENABLED=false` in the runtime and redeploy to disable collection.
+`src/website-analytics.js` starts automatically on supported public pages. There is no consent dialog, Analytics choices button or consent requirement in new measurement payloads. Obsolete local consent preferences are removed on load. DNT/GPC, known bot user agents, local collection and signed-in owners remain excluded. Owner exclusions are enforced by the server. No third-party tracking account, script or new credential is required. Set `WEBSITE_ANALYTICS_ENABLED=false` in the runtime and redeploy to disable collection.
 
 An expiring random browser ID approximates visitors for up to 90 days. If browser storage is unavailable, identifiers stay in memory for the current page so collection still works, with reduced visitor deduplication. A per-tab visit ID resets after 30 minutes without activity. Multiple devices, cleared storage and separate tabs affect these estimates; visitors are not verified people. Distinct browsers are deduplicated across the selected period. Daily or breakdown unique counts are not additive.
 

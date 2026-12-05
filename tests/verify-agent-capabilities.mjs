@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {unsupportedOperation,capabilityContext,clearlySupportedOperation,validateCapabilityOutput} from '../dist/agent-capabilities.js';
+import {unsupportedOperation,capabilityContext,clearlySupportedOperation,validateCapabilityOutput} from '../src/agent-capabilities.js';
 import {advise} from '../server/advisor.mjs';
 import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {serviceEntitlement,allowanceView} from '../server/service-allowance.mjs';
-import {newJourney,makePlan,emptyWorkspace} from '../dist/guidance.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
+import {newJourney,makePlan,emptyWorkspace} from '../src/guidance.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 const blocked=['Remove the prerequisite flag for EGR 2412.','Dismiss that review warning.','Change the prerequisite of EGR3304.','Register me for CSC1401.','Send an email to my adviser.','Upload a screenshot of my flowchart.'];
 for(const text of blocked){assert.ok(unsupportedOperation(text),text);assert.doesNotMatch(unsupportedOperation(text).message,/Report a mistake/);}

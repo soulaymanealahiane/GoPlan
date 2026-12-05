@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import {advise,availableTargets} from '../server/advisor.mjs';
 import {academicEdit,requestedEdit,enforceEditRoute,minorEditOption} from '../server/edit-intent.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
-import {newJourney,makePlan,suggestChoices,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {normalizeProfile,coursesFor} from '../dist/planner.js';
-import {agentContext} from '../dist/agent-context.js';
+import {newJourney,makePlan,suggestChoices,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {normalizeProfile,coursesFor} from '../src/shared/planner.js';
+import {agentContext} from '../src/agent-context.js';
 import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {serviceEntitlement} from '../server/service-allowance.mjs';
 import {handleApi} from '../server/api.mjs';
-import {createDashboardController} from '../dist/dashboard-controller.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
 
 const env={GOPLAN_DEMO_AI_REQUESTS:40,GOPLAN_MONTHLY_AI_CENTS:10000,OPENAI_API_KEY:'synthetic-global-edits',OPENAI_WEB_RESEARCH:'off',OPENAI_DIRECTION_RESEARCH:'off',GOPLAN_TOKEN_COUNTER:async()=>1000};
 const update={summary:'Untrusted model prose.',changes:[],limitations:[]};

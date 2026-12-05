@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {DATA,coursesFor,normalizeProfile} from '../dist/planner.js';
-import {newJourney,suggestChoices,makePlan} from '../dist/guidance.js';
-import {addManualCourse,editManualCourse,removeManualCourse} from '../dist/manual-plan.js';
-import {manualRule,manualPrerequisiteIssues,degreeBalance,manualChangeMessage} from '../dist/manual-checks.js';
+import {DATA,coursesFor,normalizeProfile} from '../src/shared/planner.js';
+import {newJourney,suggestChoices,makePlan} from '../src/guidance.js';
+import {addManualCourse,editManualCourse,removeManualCourse} from '../src/manual-plan.js';
+import {manualRule,manualPrerequisiteIssues,degreeBalance,manualChangeMessage} from '../src/manual-checks.js';
 const profile=normalizeProfile({program:'BSCSC',track:'CSYS'}),canonical=coursesFor(profile);
 const row=code=>structuredClone(canonical.find(c=>c.code===code)||{...DATA.courses[code],id:code.toLowerCase(),code,loadCredits:DATA.courses[code].credits,kind:'core',category:'Added courses',rule:manualRule(profile,DATA.courses[code])});
 function fixture(entries){const plan={profile:structuredClone(profile),courses:[],terms:['Fall-2026','Spring-2027','Fall-2027','Spring-2028'].map(id=>({id,season:id.split('-')[0],year:+id.split('-')[1],courses:[],lc:false,exchange:false})),tracking:{}};for(const [code,term,status='planned']of entries){const c=row(code);plan.courses.push(c);plan.terms.find(t=>t.id===term).courses.push(c.id);plan.tracking[c.id]={status};}return plan;}

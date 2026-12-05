@@ -6,7 +6,7 @@ import {handleApi} from '../server/api.mjs';
 import {websiteTrafficSnapshot,recordWebsiteInquiry} from '../server/website-analytics.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {hash} from '../server/feedback.mjs';
-import {captureTrafficAttribution} from '../dist/traffic-attribution.js';
+import {captureTrafficAttribution} from '../src/traffic-attribution.js';
 
 const base='https://planwithgoplan.com',DB=localDatabase(':memory:'),env={DB,ADMIN_EMAILS:'owner@example.invalid',ANALYTICS_ADMIN_KEY:'synthetic-metrics-key'},now=Date.now();
 const owner=await testSession(DB,'traffic-owner','owner@example.invalid'),student=await testSession(DB,'traffic-student');
@@ -66,7 +66,7 @@ const localStorage=store(),sessionStorage=store(),body=new Element('body'),head=
 let clock=0,wall=now,interval;
 const document={body,head,visibilityState:'visible',referrer:'https://www.linkedin.com/feed/',createElement:tag=>new Element(tag),querySelector:s=>s==='#contact-form'?form:s==='#offer-calculator'?calculator:null,addEventListener:(name,cb)=>docHandlers[name]=cb};
 const browser={captureTrafficAttribution,document,localStorage,sessionStorage,crypto,Blob,URL,URLSearchParams,console,location:{hostname:'planwithgoplan.com',pathname:'/',origin:base,href:base+'/?utm_source=university&utm_medium=email&utm_campaign=autumn_2026&token=do-not-store&email=private%40example.invalid#secret',search:'?utm_source=university'},navigator:{userAgent:'Mozilla mobile',sendBeacon:(url,blob)=>{requests.push({url,blob});return true;}},performance:{now:()=>clock},Date:class extends Date{static now(){return wall;}},addEventListener:(name,cb)=>handlers[name]=cb,setInterval:cb=>(interval=cb,1),clearInterval:()=>{interval=null;},fetch:async(url,options)=>{requests.push({url,data:JSON.parse(options.body)});return Response.json({accepted:true});}};
-const script=(await readFile(new URL('./dist/website-analytics.js',new URL('../',import.meta.url)),'utf8')).replace("import {captureTrafficAttribution} from './traffic-attribution.js';",'').replaceAll('export function ','function ');
+const script=(await readFile(new URL('./src/website-analytics.js',new URL('../',import.meta.url)),'utf8')).replace("import {captureTrafficAttribution} from './traffic-attribution.js';",'').replaceAll('export function ','function ');
 const context=vm.createContext(browser);vm.runInContext(script,context);
 await new Promise(setImmediate);
 assert.equal(body.children.length,0,'No consent dialog or settings button is inserted');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {captureTrafficAttribution,safeTrafficUrl,safeTag} from '../dist/traffic-attribution.js';
+import {captureTrafficAttribution,safeTrafficUrl,safeTag} from '../src/traffic-attribution.js';
 import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';

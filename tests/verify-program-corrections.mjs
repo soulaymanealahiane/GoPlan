@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import {DATA,coursesFor,normalizeProfile,generatePlan,validatePlan} from '../dist/planner.js';
-import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {manualPrerequisiteIssues,manualRule} from '../dist/manual-checks.js';
-import {addManualCourse} from '../dist/manual-plan.js';
-import {courseDetailFacts} from '../dist/course-details.js';
-import {prerequisiteCoverage} from '../dist/course-eligibility.js';
+import {DATA,coursesFor,normalizeProfile,generatePlan,validatePlan} from '../src/shared/planner.js';
+import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {manualPrerequisiteIssues,manualRule} from '../src/manual-checks.js';
+import {addManualCourse} from '../src/manual-plan.js';
+import {courseDetailFacts} from '../src/course-details.js';
+import {prerequisiteCoverage} from '../src/course-eligibility.js';
 import {detailsContext} from '../server/advisor.mjs';
 import {semesterContext} from '../server/semester-context.mjs';
 import {adviseJourney} from '../server/journey-agent.mjs';
-import {replanSnapshot,restoreSnapshot} from '../dist/replanning.js';
+import {replanSnapshot,restoreSnapshot} from '../src/replanning.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 
 const codes=['CHE1401','CHE1402','EGR3304'];

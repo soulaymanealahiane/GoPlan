@@ -2,7 +2,7 @@ import {testSession} from '../tests/session-fixture.mjs';
 import assert from 'node:assert/strict';
 import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
-import {emptyWorkspace,makePlan,newJourney} from '../dist/guidance.js';
+import {emptyWorkspace,makePlan,newJourney} from '../src/guidance.js';
 const base='https://planwithgoplan.com',DB=localDatabase(':memory:'),env={DB,FEEDBACK_REVIEW_KEY:'owner-only',ANALYTICS_ENABLED:'true'},uid='student-a',other='student-b';
 const sessions={};for(const user of [uid,other])sessions[user]=await testSession(DB,user);
 const request=(path,{user=uid,method='GET',data,origin=base}={})=>new Request(base+path,{method,headers:{...(user?sessions[user]:{}),...(origin?{Origin:origin}:{}),...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});

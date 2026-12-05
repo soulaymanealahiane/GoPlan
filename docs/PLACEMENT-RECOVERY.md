@@ -21,7 +21,7 @@ Deliberately edited personal plans and recorded or overridden mathematics are
 not automatically regenerated. Old semester receipts cannot restore the broken
 sequence. Degree checks separately disclose any courses awaiting placement.
 
-`node verify-business-placement.mjs` covers the pre-fix fixture, 324 BBA
+`node tests/verify-business-placement.mjs` covers the pre-fix fixture, 324 BBA
 concentration/load/summer combinations, the current hybrid agents, stale receipt
 rejection, recovery idempotence, preserved study/notes, manual-edit isolation and
 authenticated save/reload with no AI changes remaining. Providers and accounts

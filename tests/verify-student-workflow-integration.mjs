@@ -5,17 +5,17 @@ import assert from 'node:assert/strict';
 import {testSession} from '../tests/session-fixture.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
-import {createAccountWorkspace} from '../dist/accounts.js';
-import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../dist/guidance.js';
-import {buildProposal} from '../dist/workspace-flow.js';
-import {planningWorkspace,normalizeStudentContext,publicStudentContext} from '../dist/student-context.js';
-import {requestAdvice,resetAdviserSession} from '../dist/ai-client.js';
-import {acceptAdvice,adviceFingerprint} from '../dist/journey-state.js';
-import {homeView} from '../dist/home-view.js';
-import {DATA,limits} from '../dist/planner.js';
+import {createAccountWorkspace} from '../src/accounts.js';
+import {newJourney,makePlan,emptyWorkspace,validateSavedWorkspace} from '../src/guidance.js';
+import {buildProposal} from '../src/workspace-flow.js';
+import {planningWorkspace,normalizeStudentContext,publicStudentContext} from '../src/student-context.js';
+import {requestAdvice,resetAdviserSession} from '../src/ai-client.js';
+import {acceptAdvice,adviceFingerprint} from '../src/journey-state.js';
+import {homeView} from '../src/home-view.js';
+import {DATA,limits} from '../src/shared/planner.js';
 import {adviseJourney} from '../server/journey-agent.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
-import {AXES} from '../dist/evidence.js';
+import {AXES} from '../src/evidence.js';
 
 let passed=0;
 async function test(name,body){await body();passed++;console.log('PASS '+name);}

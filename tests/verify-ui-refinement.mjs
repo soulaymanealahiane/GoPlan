@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {DATA,coursesFor,normalizeProfile} from '../dist/planner.js';
-import {courseGroups,courseGroupKey} from '../dist/course-groups.js';
-import {courseDetailFacts} from '../dist/course-details.js';
-import {dashboardCopy} from '../dist/dashboard-copy.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {newJourney,makePlan,emptyWorkspace} from '../dist/guidance.js';
+import {DATA,coursesFor,normalizeProfile} from '../src/shared/planner.js';
+import {courseGroups,courseGroupKey} from '../src/course-groups.js';
+import {courseDetailFacts} from '../src/course-details.js';
+import {dashboardCopy} from '../src/dashboard-copy.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {newJourney,makePlan,emptyWorkspace} from '../src/guidance.js';
 const profile=normalizeProfile({program:'BSCSC',track:'SE',minor:'business-administration'}),rows=coursesFor(profile);
 assert.equal(courseGroupKey(rows.find(c=>c.id==='bscsc-arabic'),profile),'general');
 assert.equal(courseGroupKey(rows.find(c=>c.id==='mth1311'),profile),'common');

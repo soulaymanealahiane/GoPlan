@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import {DATA,coursesFor,generatePlan,normalizeProfile,validatePlan} from '../dist/planner.js';
-import {GUIDED,newJourney,emptyWorkspace,eligibleMinors,makePlan,migrateLegacy,suggestPrograms,suggestChoices,validateSavedWorkspace,planIssues} from '../dist/guidance.js';
-import {selectedMinor} from '../dist/minors.js';
-import {journeyView,planView,libraryView} from '../dist/views.js';
-import {createWorkbook} from '../dist/export.js';
+import {DATA,coursesFor,generatePlan,normalizeProfile,validatePlan} from '../src/shared/planner.js';
+import {GUIDED,newJourney,emptyWorkspace,eligibleMinors,makePlan,migrateLegacy,suggestPrograms,suggestChoices,validateSavedWorkspace,planIssues} from '../src/guidance.js';
+import {selectedMinor} from '../src/minors.js';
+import {journeyView,planView,libraryView} from '../src/views.js';
+import {createWorkbook} from '../src/export.js';
 let scenarios=0;
 for(const p of DATA.programs.filter(p=>p.level==='undergraduate'))for(const m of eligibleMinors({program:p.id})){
  const profile=normalizeProfile({program:p.id,minor:m.id}),j=newJourney();j.profile=profile;j.interests=['business','technology'];j.programChosen=true;j.profile=suggestChoices(j).profile;
@@ -33,5 +33,5 @@ const thesis=coursesFor({program:'MACDM',choices:{'macdm-final':'COM5391'}}).fin
 const prog=DATA.programs.find(p=>p.id==='BSCSC'),original=structuredClone(prog);
 try{prog.requirements=prog.requirements.filter(r=>['ENG2303','EGR4402'].includes(r.code));prog.tracks=[];const p=normalizeProfile({program:'BSCSC',priorCodes:['ENG1301','COM1301','FAS1220'],summers:false}),cs=coursesFor(p),ts=generatePlan(p);assert.ok(ts.findIndex(t=>t.courses.includes('egr4402'))>ts.findIndex(t=>t.courses.includes('eng2303')));}finally{Object.assign(prog,original);}
 await fs.mkdir('.sites-runtime',{recursive:true});
-await fs.writeFile('.sites-runtime/guided-export.xlsx',await createWorkbook(plan.terms,plan.courses,plan.profile,[],planIssues(plan),await fs.readFile('dist/template-styles.xml','utf8'),plan));
+await fs.writeFile('.sites-runtime/guided-export.xlsx',await createWorkbook(plan.terms,plan.courses,plan.profile,[],planIssues(plan),await fs.readFile('src/template-styles.xml','utf8'),plan));
 console.log(`Passed ${scenarios} eligible degree/minor combinations, six-step rendering, saved snapshot retention, completed-course carryover, graduate rules, capstone sequencing and guided Excel export.`);

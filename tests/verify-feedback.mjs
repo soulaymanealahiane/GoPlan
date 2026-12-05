@@ -5,7 +5,7 @@ import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {submitFeedback,readFeedback,reviewFeedback,approvedCorrections,withdrawFeedback,purgeExpired} from '../server/feedback.mjs';
-import {newJourney} from '../dist/guidance.js';
+import {newJourney} from '../src/guidance.js';
 const DB=localDatabase(':memory:'),env={GOPLAN_TOKEN_COUNTER:async()=>8000,DB,AI_ACCESS_CODE:'test-demo',FEEDBACK_REVIEW_KEY:'test-reviewer',OPENAI_API_KEY:'fixture',OPENAI_WEB_RESEARCH:'off'};
 const report=overrides=>({id:crypto.randomUUID(),receiptToken:'a'.repeat(64),category:'program',stage:'courses',issue:'The minor appears to be missing a fifth requirement.',expected:'Check every required minor slot.',evidence:'The supplied academic catalogue.',academic:{program:'BSCSC',track:'SE',secondTrack:'',minor:'mathematics',name:'PRIVATE NAME',gpa:3.1},consentShare:true,consentImprove:false,grades:'PRIVATE GRADES',questionnaire:'PRIVATE GOALS',...overrides});
 const feedbackSession=await testSession(DB,'feedback-student'),localFeedbackCookie=feedbackSession.Cookie.replace('__Host-goplan-session','goplan-local-session');

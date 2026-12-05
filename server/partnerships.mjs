@@ -1,5 +1,5 @@
 import {hash} from './feedback.mjs';
-import {calculateOffer} from '../dist/university-offer.js';
+import {calculateOffer} from '../src/university-offer.js';
 import {notifyPartnership} from './partnership-mail.mjs';
 import {recordWebsiteInquiry} from './website-analytics.mjs';
 const error=(message,status)=>{throw Object.assign(Error(message),{status});};

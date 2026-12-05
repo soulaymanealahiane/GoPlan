@@ -3,12 +3,12 @@ import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {handleApi} from '../server/api.mjs';
 import {serviceEntitlement,beginServiceAction,reserveServiceCall} from '../server/service-allowance.mjs';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {newcomerWorkspace} from '../dist/dashboard-flow.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {requestAdvice} from '../dist/ai-client.js';
-import {AXES} from '../dist/evidence.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {newcomerWorkspace} from '../src/dashboard-flow.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {requestAdvice} from '../src/ai-client.js';
+import {AXES} from '../src/evidence.js';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
 
 const DB=localDatabase(':memory:'),uid='follow-up-regression',session=await testSession(DB,uid),base='https://planwithgoplan.com';

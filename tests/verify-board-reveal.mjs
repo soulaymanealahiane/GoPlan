@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {newJourney,makePlan,emptyWorkspace} from '../dist/guidance.js';
-import {normalizeProfile} from '../dist/planner.js';
-import {createDashboardController} from '../dist/dashboard-controller.js';
+import {newJourney,makePlan,emptyWorkspace} from '../src/guidance.js';
+import {normalizeProfile} from '../src/shared/planner.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
 const j=newJourney();j.profile=normalizeProfile({program:'BSCSC',track:'SE'});const plan=makePlan(j);plan.finalizedAt=new Date().toISOString();
 const course=plan.courses.find(c=>c.code==='EGR4402'),original=plan.terms.find(t=>t.courses.includes(course.id));
 original.courses=original.courses.filter(id=>id!==course.id);plan.terms.push({id:'pending',season:'Needs placement',courses:[course.id]});

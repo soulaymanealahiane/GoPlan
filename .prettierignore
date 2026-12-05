@@ -1,10 +1,9 @@
-dist/server/
-dist/.openai/
+dist/
 node_modules/
 .sites-runtime/
 drizzle/meta/
 *.yaml
-dist/academic-data.js
-dist/guided-data.js
-dist/opportunities.js
+src/academic-data.js
+src/guided-data.js
+src/opportunities.js
 data/

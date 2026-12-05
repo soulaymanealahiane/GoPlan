@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import OPPORTUNITIES from '../dist/opportunities.js';
-import {DATA,normalizeProfile} from '../dist/planner.js';
-import {opportunityDescription,opportunityWebsite,opportunityContextKey} from '../dist/opportunity-description.js';
-import {opportunityDetail,esc,experienceCards} from '../dist/views.js';
+import OPPORTUNITIES from '../src/opportunities.js';
+import {DATA,normalizeProfile} from '../src/shared/planner.js';
+import {opportunityDescription,opportunityWebsite,opportunityContextKey} from '../src/opportunity-description.js';
+import {opportunityDetail,esc,experienceCards} from '../src/views.js';
 import {reviewedOpportunityShortlist} from '../server/opportunity-recovery.mjs';
 import {availableTargets} from '../server/advisor.mjs';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {newJourney,makePlan,validateSavedWorkspace} from '../dist/guidance.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {newJourney,makePlan,validateSavedWorkspace} from '../src/guidance.js';
 
 const profile=normalizeProfile({program:'BSCSC',track:'CSYS',secondTrack:'AI',minor:'business-administration'});
 const questionnaire={ambitions:'Build useful technology',activities:'Programming and building products',strengths:'Coding and technology'};

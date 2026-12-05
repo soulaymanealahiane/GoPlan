@@ -67,7 +67,8 @@ Tests cover degree/minor combinations, prerequisite ordering, independent course
 
 | Path | Responsibility |
 | --- | --- |
-| `dist/*.js`, `dist/*.html`, `dist/*.css` | Authored frontend source; **do not delete `dist/`** |
+| `src/` | Authored frontend, including static assets |
+| `src/shared/` | Academic planning engine used by the browser and API |
 | `server/` | API, AI orchestration, authentication, feedback and analytics |
 | `admin/` | Private operations interface |
 | `data/guidance/` | Curated opportunity and program records |
@@ -76,13 +77,13 @@ Tests cover degree/minor combinations, prerequisite ordering, independent course
 | `verify-*.mjs`, `tests/` | Offline regression suites and fixtures |
 | `docs/` | Architecture, deployment, data provenance, access configuration and validation |
 
-`dist/server/` is generated output. The name `dist` for authored UI files is a legacy convention, documented here to prevent accidental cleanup.
+`dist/` holds build output and the two optional deployment-only assets. Work on the authored files under `src/`.
 
 ## Scope and limitations
 
 GoPlan models a reviewed snapshot of AUI requirements. It does not connect to live registration, guarantee a course will be offered, certify transfer credit, predict admissions or guarantee internships. Students retain control of accepted changes and should confirm individual approvals with their academic adviser.
 
-Names, sign-in email, exact GPA, grades and private progress notes are excluded from automatic AI payloads; free text is sent as entered. The AI may receive a yes/no accelerated-load eligibility indicator. See the website privacy notice for storage and controls.
+Names, sign-in email, exact GPA, grades and private progress notes are excluded from automatic AI payloads. The server checks free text for common contact details and ID numbers before forwarding it. The AI may receive a yes/no accelerated-load eligibility indicator. See the website privacy notice for storage and controls.
 
 Full catalogue extracts, original third-party university documents, credentials, deployment-specific settings, user records and the retired Android installer are excluded from the public export. See [data provenance](docs/DATA_SOURCES.md). This repository does not grant rights to third-party source documents.
 
@@ -92,10 +93,10 @@ This GitHub snapshot was synchronized from the completed production source on 17
 
 University cohort intake and provider-capacity checks are documented in [Operations](docs/OPERATIONS.md).
 
-Semester-stage changes now accept combined elective replacements, exact future course moves, per-term course-count targets and independent regular/summer loads. The shared scheduler checks prerequisite chains, course/credit caps, reported offerings, internship-only summers and protected study before applying an edit. Actual before/after changes and unmet constraints appear in a brief update. Excel uses a two-column semester/course layout; unplaced requirements remain in Course details. Run `node verify-semester-agent.mjs` for the structural-edit regression cases (synthetic provider only).
+Semester-stage changes now accept combined elective replacements, exact future course moves, per-term course-count targets and independent regular/summer loads. The shared scheduler checks prerequisite chains, course/credit caps, reported offerings, internship-only summers and protected study before applying an edit. Actual before/after changes and unmet constraints appear in a brief update. Excel uses a two-column semester/course layout; unplaced requirements remain in Course details. Run `node tests/verify-semester-agent.mjs` for the structural-edit regression cases (synthetic provider only).
 
-All roadmap agents support structural feedback. Direction patches academic combinations while preserving compatible choices; Courses can atomically replace, redistribute or leave editable assignments open; Opportunities supports partial replacements, exclusions and reranking. Global requests coordinate all requested sections, including a complete degree-roadmap rebuild, as one transaction with no partial save on failure. Protected study, source-backed requirements, the two-per-stage/five-global allowance and five-call global ceiling remain enforced. Run `node verify-structural-agents.mjs` for real HTTP/controller, cloud-persistence and rollback coverage with synthetic providers.
+All roadmap agents support structural feedback. Direction patches academic combinations while preserving compatible choices; Courses can atomically replace, redistribute or leave editable assignments open; Opportunities supports partial replacements, exclusions and reranking. Global requests coordinate all requested sections, including a complete degree-roadmap rebuild, as one transaction with no partial save on failure. Protected study, source-backed requirements, the two-per-stage/five-global allowance and five-call global ceiling remain enforced. Run `node tests/verify-structural-agents.mjs` for real HTTP/controller, cloud-persistence and rollback coverage with synthetic providers.
 
-Global routing enforces explicit edit intent instead of accepting a chat-only response. Recognized academic names resolve against the reviewed curriculum, and prerequisite-sensitive minor requests compare the existing degree slots. A supported minor can be selected as a draft while its source-required approval slots remain open; selecting it never claims university approval or completed credit. Routing omits old personal narratives, and change receipts describe actual academic deltas. Run `node verify-global-edits.mjs` for refused/clarified Mathematics edits, prerequisite-aware alternatives, compound changes, protected study and cloud roundtrips with synthetic providers.
+Global routing enforces explicit edit intent instead of accepting a chat-only response. Recognized academic names resolve against the reviewed curriculum, and prerequisite-sensitive minor requests compare the existing degree slots. A supported minor can be selected as a draft while its source-required approval slots remain open; selecting it never claims university approval or completed credit. Routing omits old personal narratives, and change receipts describe actual academic deltas. Run `node tests/verify-global-edits.mjs` for refused/clarified Mathematics edits, prerequisite-aware alternatives, compound changes, protected study and cloud roundtrips with synthetic providers.
 
-Recommendation-and-implementation requests preserve the original constraint across router paraphrases. A verified minor recommendation carries its concrete elective assignments into the draft instead of asking another model to reconstruct them. The shared validator checks every minor requirement, prerequisite chain, credit total, source approval condition and generated sequence before application. Existing unprotected free slots can be reassigned to cover prerequisites; no supplementary degree slot is appended. Run `node verify-minor-recommendation.mjs` for a lossy-router/refusing-model regression, exact course-recipe application, protected study, cloud persistence and representative source-validated alternatives across all eight undergraduate degrees.
+Recommendation-and-implementation requests preserve the original constraint across router paraphrases. A verified minor recommendation carries its concrete elective assignments into the draft instead of asking another model to reconstruct them. The shared validator checks every minor requirement, prerequisite chain, credit total, source approval condition and generated sequence before application. Existing unprotected free slots can be reassigned to cover prerequisites; no supplementary degree slot is appended. Run `node tests/verify-minor-recommendation.mjs` for a lossy-router/refusing-model regression, exact course-recipe application, protected study, cloud persistence and representative source-validated alternatives across all eight undergraduate degrees.

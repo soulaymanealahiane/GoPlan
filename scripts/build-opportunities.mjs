@@ -1,6 +1,6 @@
 import fs from "node:fs";
 const input = new URL("../data/guidance/opportunities.json", import.meta.url);
-const output = new URL("../dist/opportunities.js", import.meta.url);
+const output = new URL("../src/opportunities.js", import.meta.url);
 const reviewed = JSON.parse(fs.readFileSync(input, "utf8"));
 for (const records of [reviewed.internships, reviewed.exchanges]) {
   const ids = new Set();

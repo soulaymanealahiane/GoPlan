@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {OFFER_DEFAULTS,calculateOffer,offerSummary} from '../dist/university-offer.js';
+import {OFFER_DEFAULTS,calculateOffer,offerSummary} from '../src/university-offer.js';
 // Independent results from the workbook's C10:D16 arithmetic, rounding only
 // after all roadmaps, buffer and markup have been included.
 for(const [inputs,price,requests] of [

@@ -96,7 +96,7 @@ measurement; they are not a statement of measured average student cost.
 
 ## Verification
 
-`node verify-hybrid.mjs` runs synthetic protocol, four-stage planning, scoped
+`node tests/verify-hybrid.mjs` runs synthetic protocol, four-stage planning, scoped
 routing, persisted-workspace, timeout/failure fallback, shared-spending and
 authenticated receipt-replay checks. `npm test` also runs the existing academic,
 account, manual-edit and structural-transaction regressions. Offline providers

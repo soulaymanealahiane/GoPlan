@@ -5,7 +5,7 @@ import {localDatabase} from '../server/local-db.mjs';
 import {recordUsage,analyticsSnapshot,channelFor} from '../server/analytics.mjs';
 import {handleApi} from '../server/api.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
-import {newJourney} from '../dist/guidance.js';
+import {newJourney} from '../src/guidance.js';
 const DB=localDatabase(':memory:'),env={GOPLAN_TOKEN_COUNTER:async()=>8000,DB,ANALYTICS_ENABLED:'true',AI_ACCESS_CODE:'fixture-demo',FEEDBACK_REVIEW_KEY:'fixture-private',OPENAI_API_KEY:'fixture',OPENAI_WEB_RESEARCH:'off'},live='https://goplan-aui-demo-k7m9.salahiane9.chatgpt.site';
 const usageSession=await testSession(DB,'usage-fixture');const serviceActions=await serviceFixture(DB,'usage-fixture');
 const admin=(key='fixture-private',origin=live)=>handleApi(new Request(live+'/api/admin/analytics',{headers:{Authorization:'Bearer '+key,Origin:origin}}),env);

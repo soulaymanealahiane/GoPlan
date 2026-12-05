@@ -6,11 +6,11 @@ import {REQUEST_BUDGET_USD} from '../server/request-policy.mjs';
 import {adviserFailure,rememberAdviserFailure} from '../server/adviser-lease.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
-import {DATA,normalizeProfile} from '../dist/planner.js';
-import {newJourney} from '../dist/guidance.js';
-import {adviceFingerprint} from '../dist/journey-state.js';
-import {journeyView} from '../dist/views.js';
-import {requestAdvice,setAccessCode,resetAdviserSession} from '../dist/ai-client.js';
+import {DATA,normalizeProfile} from '../src/shared/planner.js';
+import {newJourney} from '../src/guidance.js';
+import {adviceFingerprint} from '../src/journey-state.js';
+import {journeyView} from '../src/views.js';
+import {requestAdvice,setAccessCode,resetAdviserSession} from '../src/ai-client.js';
 
 const questionnaire={ambitions:'Build useful software.',activities:'Programming and analysis.',strengths:'Solving mathematical problems.'};
 const courses={stage:'courses',flowVersion:5,programChosen:true,questionnaire,goal:questionnaire.ambitions,profile:normalizeProfile({program:'BSCSC',track:'SE',minor:'business-administration',choices:{'bscsc-history':'HIS1301'}})};

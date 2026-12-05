@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {advise,availableTargets,canonicalTargetKeys} from '../server/advisor.mjs';
 import {reviewedOpportunityShortlist} from '../server/opportunity-recovery.mjs';
-import {normalizeProfile} from '../dist/planner.js';
+import {normalizeProfile} from '../src/shared/planner.js';
 import {REQUEST_BUDGET_USD} from '../server/request-policy.mjs';
 
 const questionnaire={ambitions:'Build useful AI products for Moroccan businesses.',activities:'Programming, system design and solving engineering problems.',strengths:'Mathematics and practical experiments.'};

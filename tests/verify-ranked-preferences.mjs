@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {QUICK_CHOICES,cleanRankings} from '../dist/preferences.js';
-import {selectQuickAnswer,moveQuickAnswer,writeCardDetail,cardAnswer,questionnaireCard} from '../dist/question-cards.js';
-import {newJourney,emptyWorkspace,makePlan,validateSavedWorkspace,preferenceWeights} from '../dist/guidance.js';
-import {adviceFingerprint} from '../dist/journey-state.js';
-import {opportunityInterests,rankOpportunityTargets,companySizePreference} from '../dist/opportunity-matching.js';
+import {QUICK_CHOICES,cleanRankings} from '../src/preferences.js';
+import {selectQuickAnswer,moveQuickAnswer,writeCardDetail,cardAnswer,questionnaireCard} from '../src/question-cards.js';
+import {newJourney,emptyWorkspace,makePlan,validateSavedWorkspace,preferenceWeights} from '../src/guidance.js';
+import {adviceFingerprint} from '../src/journey-state.js';
+import {opportunityInterests,rankOpportunityTargets,companySizePreference} from '../src/opportunity-matching.js';
 import {adviseJourney} from '../server/journey-agent.mjs';
-import {AXES} from '../dist/evidence.js';
+import {AXES} from '../src/evidence.js';
 import {localDatabase} from '../server/local-db.mjs';
 import {handleApi} from '../server/api.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
@@ -58,9 +58,9 @@ const saved=await (await api('/api/account/workspaces')).json(),loaded=await (aw
 
 // Exercise the actual sign-in script: mismatch blocks submission, announces the
 // problem and focuses confirmation; a corrected password can proceed once.
-const ids=[...fs.readFileSync(new URL('./dist/signin.html',new URL('../',import.meta.url)),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
+const ids=[...fs.readFileSync(new URL('./src/signin.html',new URL('../',import.meta.url)),'utf8').matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
 const nodes=Object.fromEntries(ids.map(id=>[id,{value:'',hidden:false,textContent:'',className:'',attrs:{},setAttribute(k,v){this.attrs[k]=v;},classList:{contains(name){return nodes[id].className.split(' ').includes(name);}},focus(){this.focused=true;}}]));let calls=0,navigation='';
-vm.runInContext(fs.readFileSync(new URL('./dist/signin.js',new URL('../',import.meta.url)),'utf8'),vm.createContext({document:{getElementById:id=>nodes[id]},location:{search:'',replace:path=>{navigation=path;}},URLSearchParams,AbortSignal,fetch:async()=>{calls++;return Response.json({});}}));
+vm.runInContext(fs.readFileSync(new URL('./src/signin.js',new URL('../',import.meta.url)),'utf8'),vm.createContext({document:{getElementById:id=>nodes[id]},location:{search:'',replace:path=>{navigation=path;}},URLSearchParams,AbortSignal,fetch:async()=>{calls++;return Response.json({});}}));
 nodes['new-password'].value='synthetic password one';nodes['confirm-password'].value='synthetic password two';const button={disabled:false},event={preventDefault(){},target:{querySelector:()=>button}};
 await nodes['password-form'].onsubmit(event);assert.equal(calls,0);assert.equal(nodes['password-match-error'].hidden,false);assert.equal(nodes['confirm-password'].attrs['aria-invalid'],'true');assert.equal(nodes['confirm-password'].focused,true);assert.equal(nodes['auth-status'].attrs.role,'alert');assert.match(nodes['auth-status'].textContent,/Passwords don’t match/);
 nodes['confirm-password'].value='synthetic password one';nodes['confirm-password'].oninput();assert.equal(nodes['password-match-error'].hidden,true);assert.equal(nodes['confirm-password'].attrs['aria-invalid'],'false');await nodes['password-form'].onsubmit(event);assert.equal(calls,1);assert.equal(navigation,'/demo');

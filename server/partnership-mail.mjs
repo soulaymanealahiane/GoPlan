@@ -1,4 +1,4 @@
-import {offerSummary} from '../dist/university-offer.js';
+import {offerSummary} from '../src/university-offer.js';
 export const PARTNERSHIP_MAIL_TO='partnerships@planwithgoplan.com';
 const from='GoPlan inquiries <notifications@planwithgoplan.com>';
 export async function notifyPartnership(id,env,options={}){

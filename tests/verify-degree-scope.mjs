@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {DATA,normalizeProfile,coursesFor,generatePlan,creditsOf} from '../dist/planner.js';
-import {eligibleMinors,newJourney,makePlan,emptyWorkspace,validateSavedWorkspace,allowedChoices} from '../dist/guidance.js';
-import {courseGroups} from '../dist/course-groups.js';
+import {DATA,normalizeProfile,coursesFor,generatePlan,creditsOf} from '../src/shared/planner.js';
+import {eligibleMinors,newJourney,makePlan,emptyWorkspace,validateSavedWorkspace,allowedChoices} from '../src/guidance.js';
+import {courseGroups} from '../src/course-groups.js';
 import {validateDetails} from '../server/advisor.mjs';
 
 for(const program of DATA.programs)for(const track of program.tracks.length?program.tracks:[{id:''}]){

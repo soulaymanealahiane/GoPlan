@@ -3,7 +3,7 @@ import {handleApi} from '../server/api.mjs';
 import {localDatabase} from '../server/local-db.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {serviceEntitlement,beginServiceAction} from '../server/service-allowance.mjs';
-import {emptyWorkspace} from '../dist/guidance.js';
+import {emptyWorkspace} from '../src/guidance.js';
 const DB=localDatabase(':memory:'),base='https://planwithgoplan.com',env={DB,ADMIN_EMAILS:'owner@example.invalid'},email='tester@example.invalid';
 const owner=await testSession(DB,'owner','owner@example.invalid'),student=await testSession(DB,'tester',email),other=await testSession(DB,'other','other@example.invalid');
 const api=(path,body,headers=owner)=>handleApi(new Request(base+path,{method:body?'POST':'GET',headers:{...headers,...(body?{Origin:base,'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined}),env);

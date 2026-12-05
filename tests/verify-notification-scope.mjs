@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {installNotifications} from '../dist/notifications.js';
+import {installNotifications} from '../src/notifications.js';
 
 // A minimal event/element host runs the actual notification installer. Browser
 // coverage separately exercises this same module with real DOM validation.

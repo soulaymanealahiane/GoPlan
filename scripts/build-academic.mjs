@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import GUIDED from "../dist/guided-data.js";
-import { applyProgramSheetPolicy } from "../dist/program-sheet-policy.js";
-import { applyAcademicCorrections } from "../dist/academic-corrections.js";
+import GUIDED from "../src/guided-data.js";
+import { applyProgramSheetPolicy } from "../src/program-sheet-policy.js";
+import { applyAcademicCorrections } from "../src/academic-corrections.js";
 const DATA = JSON.parse(
   fs.readFileSync(
     new URL("../data/academic/catalogue.json", import.meta.url),
@@ -62,6 +62,6 @@ DATA.version =
   "aui-" +
   createHash("sha256").update(JSON.stringify(DATA)).digest("hex").slice(0, 16);
 fs.writeFileSync(
-  new URL("../dist/academic-data.js", import.meta.url),
+  new URL("../src/academic-data.js", import.meta.url),
   "export default " + JSON.stringify(DATA) + ";\n",
 );

@@ -9,15 +9,15 @@ import {acquireAdviserLease} from '../server/adviser-lease.mjs';
 import {reserveServiceCall,serviceOwner} from '../server/service-allowance.mjs';
 import {testSession} from '../tests/session-fixture.mjs';
 import {openaiFixture} from '../tests/openai-fixture.mjs';
-import {createDashboardController} from '../dist/dashboard-controller.js';
-import {dashboardView} from '../dist/dashboard-view.js';
-import {newcomerWorkspace} from '../dist/dashboard-flow.js';
-import {newJourney,suggestChoices,validateSavedWorkspace,planIssues} from '../dist/guidance.js';
-import {acceptAdvice} from '../dist/journey-state.js';
-import {requestAdvice,resetAdviserSession} from '../dist/ai-client.js';
-import {normalizeProfile} from '../dist/planner.js';
-import {AXES} from '../dist/evidence.js';
-import {createWorkbook} from '../dist/export.js';
+import {createDashboardController} from '../src/dashboard-controller.js';
+import {dashboardView} from '../src/dashboard-view.js';
+import {newcomerWorkspace} from '../src/dashboard-flow.js';
+import {newJourney,suggestChoices,validateSavedWorkspace,planIssues} from '../src/guidance.js';
+import {acceptAdvice} from '../src/journey-state.js';
+import {requestAdvice,resetAdviserSession} from '../src/ai-client.js';
+import {normalizeProfile} from '../src/shared/planner.js';
+import {AXES} from '../src/evidence.js';
+import {createWorkbook} from '../src/export.js';
 
 const BASE='https://planwithgoplan.com';
 const originals={fetch:globalThis.fetch,FormData:globalThis.FormData};
@@ -90,7 +90,7 @@ async function harness(profile){
   finally{runtime.busy=false;}
  };
  const hooks={runtime,read:()=>state,account:()=>({firstName:'Synthetic'}),render(){},persist(){},changed(){},notify(){},modal:value=>{modal=value;},head:()=>'',close(){modal='';},getAdvice,startWorkspace:async next=>{state=next;},showPlan(){},saveAccount:saveCloud,exportPlan:async()=>{
-  const p=state.phase==='draft'?state.draftPlan:state.plan,styles=fs.readFileSync(new URL('./dist/template-styles.xml',new URL('../',import.meta.url)),'utf8');
+  const p=state.phase==='draft'?state.draftPlan:state.plan,styles=fs.readFileSync(new URL('./src/template-styles.xml',new URL('../',import.meta.url)),'utf8');
   const bytes=await createWorkbook(p.terms,p.courses,p.profile,[],planIssues(p),styles,p);assert.ok(bytes.byteLength>1000);exported++;return bytes;
  }};
  let controller=createDashboardController(hooks);

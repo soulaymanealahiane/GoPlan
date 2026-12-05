@@ -23,7 +23,7 @@ Eligibility is checked before email-provider calls, during code verification, pa
 
 ## Student planning flow
 
-Both starting routes use the same six-step journey. The final review accepts recognized completed courses, current registrations and remaining Language Center study. Unrecognized codes are rejected without modifying the previous state. Recorded completed and in-progress courses are preserved when constructing the roadmap. See `dist/study-review.js` and `verify-university-pilots.mjs`.
+Both starting routes use the same six-step journey. The final review accepts recognized completed courses, current registrations and remaining Language Center study. Unrecognized codes are rejected without modifying the previous state. Recorded completed and in-progress courses are preserved when constructing the roadmap. See `src/study-review.js` and `verify-university-pilots.mjs`.
 
 ## Contact inquiries
 

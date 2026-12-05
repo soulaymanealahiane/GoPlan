@@ -6,7 +6,7 @@ roadmap includes five initial stage requests. Each global change budgets up to
 five backend requests. The estimate includes a fixed 25% usage buffer, followed
 by a fixed 20% markup, with the final per-student total rounded to cents.
 
-`dist/university-offer.js` owns the calculation for both the browser and server.
+`src/university-offer.js` owns the calculation for both the browser and server.
 Provider call counts are rounded up **per roadmap** before multiplying by the
 number of roadmaps. The estimate retains the financial model's token and usage
 assumptions; it is not measured average cost. Academic data preparation, hosting,
@@ -46,8 +46,8 @@ mailbox copies is separate from the website's 180-day inquiry retention. This
 implementation has no unattended retry scheduler; unresolved notifications stay
 visible in admin for retry or investigation.
 
-Offline verification: `node verify-university-offer.mjs` and
-`node verify-partnership-mail.mjs`, also included in `npm test`.
+Offline verification: `node tests/verify-university-offer.mjs` and
+`node tests/verify-partnership-mail.mjs`, also included in `npm test`.
 
 Provider contract: [Send email](https://resend.com/docs/api-reference/emails/send-email)
 and [Idempotency keys](https://resend.com/docs/dashboard/emails/idempotency-keys).
