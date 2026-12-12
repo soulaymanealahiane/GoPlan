@@ -3,6 +3,10 @@ import { approvedCorrections } from "./feedback.mjs";
 import { reservePlatformBudget } from "./platform-budget.mjs";
 import { reviewedOpportunityShortlist } from "./opportunity-recovery.mjs";
 import { acceptAdvice } from "../src/journey-state.js";
+import { editRoadmap } from "../src/roadmap-edit.js";
+import { buildProposal } from "../src/workspace-flow.js";
+import { replanSnapshot } from "../src/replanning.js";
+import { priceMeasuredCall } from "./measured-provider-cost.mjs";
 import {
   COST_SAMPLE_FIXTURES,
   COST_SAMPLE_STEPS,
@@ -15,6 +19,71 @@ const headers = {
   "X-Content-Type-Options": "nosniff",
 };
 const json = (body, status = 200) => Response.json(body, { status, headers });
+async function savedRecord(env, run, fixture, index) {
+  const row = await env.DB.prepare(
+    "SELECT response FROM service_calls WHERE id=?",
+  )
+    .bind(`cost-sample:${run}:${fixture}:${index}`)
+    .first();
+  return row?.response ? JSON.parse(row.response) : null;
+}
+
+// Reuse the measured router decision and initial roadmap, then replay completed
+// specialist results through the actual browser transaction. Capture only the
+// next request; replay never invokes a provider or changes a student's workspace.
+async function savedGlobalInput(env, run, fixture, index, currentAdvice) {
+  const base = fixture.replace(/-saved$/, "");
+  const initial = await savedRecord(env, run, base, 9);
+  const router = await savedRecord(env, run, base, 10);
+  if (!initial || !router?.measurement.result?.route)
+    throw Error("Complete the base roadmap and routing sample first.");
+  const request = costSampleInput(base, 10, initial.journey).input
+    .changeRequest;
+  const previous = buildProposal(initial.journey);
+  const prior = [];
+  for (let i = 0; i < index; i++) {
+    const row = await savedRecord(env, run, fixture, i);
+    if (!row?.advice && !(currentAdvice && i === index - 1))
+      throw Error("Complete the previous saved-roadmap sample first.");
+    prior.push(currentAdvice && i === index - 1 ? currentAdvice : row.advice);
+  }
+  const captured = Symbol("next synthetic request");
+  let cursor = 0,
+    next;
+  try {
+    const result = await editRoadmap(
+      previous,
+      router.measurement.result.route,
+      request,
+      async (stage, journey, plan, term) => {
+        if (cursor < index) return prior[cursor++];
+        next = {
+          stage,
+          kind: "global",
+          journey: structuredClone(journey),
+          editing: { plan, currentTerm: term },
+          input: {
+            ...journey,
+            stage,
+            flowVersion: 5,
+            ...(plan ? { plan: replanSnapshot(plan), currentTerm: term } : {}),
+          },
+        };
+        throw captured;
+      },
+    );
+    return {
+      complete: true,
+      verification: {
+        kind: result.kind,
+        summary: result.update?.summary || result.summary,
+      },
+    };
+  } catch (error) {
+    if (error !== captured) throw error;
+    return next;
+  }
+}
 async function equalSecret(a, b) {
   const hash = (s) =>
     crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -55,15 +124,50 @@ export async function costSampleEndpoint(request, env, options = {}) {
     return json({ error: "Invalid sample." }, 400);
   }
   const { fixture, index } = data || {};
+  const run = new Date(expires).toISOString();
+  if (fixture === "settle" && index === 0 && Object.keys(data).length === 2) {
+    const rows = (
+      await env.DB.prepare(
+        "SELECT id,response FROM service_calls WHERE id LIKE ?",
+      )
+        .bind(`cost-sample:${run}:%`)
+        .all()
+    ).results;
+    let settled = 0,
+      retainedCents = 0;
+    for (const row of rows) {
+      if (!row.response) continue;
+      const sample = JSON.parse(row.response).measurement;
+      const costs = sample.providerCalls.map(priceMeasuredCall);
+      // Ambiguous transports keep the original full reserve. Never change
+      // customer reservations, receipt counts, or any student entitlement.
+      if (costs.some((c) => c.uncertainUpperUsd)) continue;
+      const cents = Math.ceil(costs.reduce((n, c) => n + c.usd, 0) * 100);
+      const result = await env.DB.prepare(
+        "UPDATE ai_reservations SET cents=? WHERE id=? AND owner LIKE ?",
+      )
+        .bind(cents, row.id, `cost-sample:${run}:%`)
+        .run();
+      settled += result.meta?.changes || 0;
+      retainedCents += cents;
+    }
+    return json({ settled, retainedCents });
+  }
+  const saved = typeof fixture === "string" && fixture.endsWith("-saved");
+  const research = typeof fixture === "string" && fixture.endsWith("-research");
+  const baseFixture = saved
+    ? fixture.slice(0, -6)
+    : research
+      ? fixture.slice(0, -9)
+      : fixture;
   if (
-    !COST_SAMPLE_FIXTURES.includes(fixture) ||
+    !COST_SAMPLE_FIXTURES.includes(baseFixture) ||
     !Number.isInteger(index) ||
     index < 0 ||
-    index >= COST_SAMPLE_STEPS.length ||
+    index >= (saved ? 4 : research ? 1 : COST_SAMPLE_STEPS.length) ||
     Object.keys(data).some((k) => !["fixture", "index"].includes(k))
   )
     return json({ error: "Invalid sample." }, 400);
-  const run = new Date(expires).toISOString();
   const id = `cost-sample:${run}:${fixture}:${index}`;
   const existing = await env.DB.prepare(
     "SELECT state,response FROM service_calls WHERE id=?",
@@ -78,7 +182,7 @@ export async function costSampleEndpoint(request, env, options = {}) {
           409,
         );
   let journey = costSampleJourney(fixture);
-  if (index) {
+  if (index && !saved) {
     const previous = await env.DB.prepare(
       "SELECT response FROM service_calls WHERE id=?",
     )
@@ -88,13 +192,43 @@ export async function costSampleEndpoint(request, env, options = {}) {
       return json({ error: "Complete the previous sample first." }, 409);
     journey = JSON.parse(previous.response).journey;
   }
-  const {
-    input,
-    stage,
-    kind,
-    section,
-    journey: next,
-  } = costSampleInput(fixture, index, journey);
+  let prepared;
+  try {
+    prepared = saved
+      ? await savedGlobalInput(env, run, fixture, index)
+      : costSampleInput(fixture, index, journey);
+    if (research) {
+      const initial = await savedRecord(env, run, baseFixture, 9);
+      if (!initial) throw Error("Complete the base roadmap first.");
+      prepared = {
+        stage: "targets",
+        kind: "research",
+        journey: initial.journey,
+        input: {
+          ...initial.journey,
+          stage: "targets",
+          flowVersion: 5,
+          researchOnly: true,
+        },
+      };
+    }
+  } catch (error) {
+    return json({ error: error.message }, 409);
+  }
+  if (prepared.complete)
+    return json({
+      run,
+      fixture,
+      index,
+      stage: "complete",
+      kind: "global",
+      outcome: "skipped",
+      durationMs: 0,
+      providerCalls: [],
+      events: [],
+      verification: prepared.verification,
+    });
+  const { input, stage, kind, section, journey: next, editing } = prepared;
   const owner = `cost-sample:${run}:${fixture}:${kind}`;
   const reserved = await env.DB.prepare(
     "INSERT OR IGNORE INTO service_calls(id,action_id,owner,state,created_at) VALUES(?,?,?,'running',?)",
@@ -161,6 +295,7 @@ export async function costSampleEndpoint(request, env, options = {}) {
     }
   };
   const started = Date.now();
+  let advice;
   try {
     const corrections = await approvedCorrections(env);
     let result;
@@ -181,7 +316,19 @@ export async function costSampleEndpoint(request, env, options = {}) {
         reasonCode: error.name === "TimeoutError" ? "timeout" : "provider",
       });
     }
-    if (stage !== "change") acceptAdvice(next, stage, result);
+    advice = result;
+    if (stage !== "change" && result.kind !== "research")
+      acceptAdvice(next, stage, result, editing);
+    if (saved) {
+      const progress = await savedGlobalInput(
+        env,
+        run,
+        fixture,
+        index + 1,
+        result,
+      );
+      if (progress.complete) measurement.verification = progress.verification;
+    }
     measurement.result = {
       source: result.source,
       model: result.model,
@@ -189,9 +336,15 @@ export async function costSampleEndpoint(request, env, options = {}) {
       recovery: result.recovery,
       questions: result.questions?.length || 0,
       route: stage === "change" ? result : undefined,
+      researchStatus: result.research?.status,
     };
     measurement.outcome =
-      result.kind === "clarify" ? "clarification" : "success";
+      result.kind === "clarify"
+        ? "clarification"
+        : measurement.verification &&
+            measurement.verification.kind !== "updated"
+          ? "not-applied"
+          : "success";
   } catch (error) {
     measurement.outcome = "error";
     measurement.error = {
@@ -203,7 +356,7 @@ export async function costSampleEndpoint(request, env, options = {}) {
   await env.DB.prepare(
     "UPDATE service_calls SET state='complete', response=?,status=200 WHERE id=?",
   )
-    .bind(JSON.stringify({ journey: next, measurement }), id)
+    .bind(JSON.stringify({ journey: next, advice, measurement }), id)
     .run();
   return json(measurement);
 }

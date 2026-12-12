@@ -129,6 +129,50 @@ const blocked = await (
 ).json();
 assert.equal(blocked.error.code, "PLATFORM_BUDGET");
 assert.equal(paid, 0);
+assert.equal(
+  (
+    await costSampleEndpoint(
+      request({ fixture: "software-saved", index: 0 }),
+      env,
+      options,
+    )
+  ).status,
+  409,
+);
+assert.equal(
+  (
+    await costSampleEndpoint(
+      request({ fixture: "software-research", index: 1 }),
+      env,
+      options,
+    )
+  ).status,
+  400,
+);
+await DB.prepare(
+  "INSERT INTO ai_reservations(id,owner,month,cents) VALUES('customer','customer','2026-12',25)",
+).run();
+const settled = await (
+  await costSampleEndpoint(
+    request({ fixture: "settle", index: 0 }),
+    env,
+    options,
+  )
+).json();
+assert.equal(settled.settled, 1);
+assert.equal(settled.retainedCents, 1);
+assert.equal(
+  (
+    await DB.prepare(
+      "SELECT cents FROM ai_reservations WHERE id='customer'",
+    ).first()
+  ).cents,
+  25,
+);
+assert.equal(
+  (await DB.prepare("SELECT COUNT(*) n FROM ai_reservations").first()).n,
+  2,
+);
 DB.close();
 console.log(
   "Cost samples require short-lived authentication, fixed cases, ordered durable receipts and the production budget.",

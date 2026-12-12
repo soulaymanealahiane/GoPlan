@@ -45,8 +45,29 @@ const token = await new Promise((resolve, reject) => {
 });
 process.stdin.setRawMode(false);
 process.stdin.pause();
-for (const fixture of ["software", "business"]) {
-  for (let index = 0; index < 15; index++) {
+if (process.argv.includes("--settle")) {
+  const response = await fetch(report.url + "/api/internal/cost-sample", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ fixture: "settle", index: 0 }),
+  });
+  if (!response.ok) throw Error("Could not settle measurement reservations.");
+  report.settlement = await response.json();
+  fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
+  console.log(JSON.stringify(report.settlement));
+  process.exit(0);
+}
+const saved = process.argv.includes("--saved-roadmap");
+const research = process.argv.includes("--research");
+for (const fixture of research
+  ? ["software-research", "business-research"]
+  : saved
+    ? ["software-saved", "business-saved"]
+    : ["software", "business"]) {
+  for (let index = 0; index < (saved ? 4 : research ? 1 : 15); index++) {
     if (report.samples.some((s) => s.fixture === fixture && s.index === index))
       continue;
     let sample;
@@ -97,4 +118,6 @@ for (const fixture of ["software", "business"]) {
     );
   }
 }
-console.log("Completed 30 synthetic request samples. Report: " + output);
+console.log(
+  "Completed the selected synthetic request samples. Report: " + output,
+);
