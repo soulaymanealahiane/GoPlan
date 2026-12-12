@@ -1,4 +1,5 @@
 import { reservePlatformBudget } from "./platform-budget.mjs";
+import { costSampleEndpoint } from "./cost-sample.mjs";
 import { reviewedOpportunityShortlist } from "./opportunity-recovery.mjs";
 import {
   serviceEndpoint,
@@ -66,6 +67,8 @@ export async function handleApi(request, env, options = {}) {
   const path = new URL(request.url).pathname,
     origin = request.headers.get("Origin") || "";
   if (!path.startsWith("/api/")) return null;
+  if (path === "/api/internal/cost-sample")
+    return costSampleEndpoint(request, env, options);
   if (path === "/api/demo/problems") return submitDemoProblem(request, env);
   if (path === "/api/partnerships")
     return partnershipEndpoint(request, env, options);
