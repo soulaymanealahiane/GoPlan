@@ -1,0 +1,66 @@
+/* Shared GoPlan identity across the website, university portal and product. */
+:root {
+  --green: #173e35;
+  --ink: #173e35;
+  --muted: #64746a;
+  --paper: #f8f9f3;
+  --line: #dce3d6;
+  --teal: #173e35;
+  --coral: #173e35;
+  --lime: #e2f1e8;
+  --dash-ink: var(--ink);
+  --dash-paper: var(--paper);
+  --dash-line: var(--line);
+  --dash-lime: var(--lime);
+  --sans: "Manrope", Arial, sans-serif;
+  --display: "Fraunces", Georgia, serif;
+  --brand-hover: #123128;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+}
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+.hero h1,
+.portal-choices h1,
+.portal-art-caption p,
+.closing-copy h2,
+.account-welcome h1,
+.login h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+.button.primary,
+button.primary,
+.button.coral {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.button.primary:hover,
+button.primary:hover,
+.button.coral:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+.brand-slogan {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+  margin: 12px 0 24px;
+}
+.sidebar {
+  background: var(--green);
+}
+.sidebar .brand-slogan {
+  color: #dce3d6;
+  max-width: 180px;
+  margin-bottom: 28px;
+}
