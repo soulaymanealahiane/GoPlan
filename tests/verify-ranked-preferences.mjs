@@ -353,7 +353,7 @@ assert.equal(nodes["password-match-error"].hidden, true);
 assert.equal(nodes["confirm-password"].attrs["aria-invalid"], "false");
 await nodes["password-form"].onsubmit(event);
 assert.equal(calls, 1);
-assert.equal(navigation, "/demo");
+assert.equal(navigation, "/portal/aui");
 console.log(
   "Passed expanded choices across all eight questions, editable priority order, uncertainty/custom answers, legacy migration, saved-plan/cloud ranking persistence, recommendation-score inversion, provider context and prominent accessible password mismatch. Synthetic calls only.",
 );

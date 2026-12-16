@@ -94,11 +94,11 @@ for (const { path: filename, contents } of bundle.outputFiles) {
   };
 }
 if (!bundlePath) throw Error("Missing GoPlan browser bundle");
-const demo = assets["/demo.html"];
-demo.base64 = Buffer.from(
-  Buffer.from(demo.base64, "base64")
+const planner = assets["/planner.html"];
+planner.base64 = Buffer.from(
+  Buffer.from(planner.base64, "base64")
     .toString()
-    .replace('src="app.js"', 'src="' + bundlePath + '"'),
+    .replace('src="/app.js"', 'src="' + bundlePath + '"'),
 ).toString("base64");
 const scripts = new Set();
 for (const asset of Object.values(assets)) {
@@ -131,7 +131,7 @@ const csp = [
 ].join("; ");
 const entry = `import {handleApi} from './server/api.mjs';
 import {adminPageGate,privateHeaders} from './server/admin-auth.mjs';
-import {demoPageGate} from './server/demo-access.mjs';
+import {portalPageGate} from './server/portal-access.mjs';
 import {sourcePageResponse} from './server/source-pages.mjs';
 const assets=${JSON.stringify(assets)};
 const bytesFor=asset=>asset.bytes??=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));
@@ -141,15 +141,14 @@ async function serve(request,env){
  const api=await handleApi(request,env);if(api)return api;
  const url=new URL(request.url),path=url.pathname;
  if(path==='/academic-source')return sourcePageResponse(request,loadLibrary);
- const demoGate=await demoPageGate(request,env);if(demoGate)return demoGate;
- if(path==='/'&&url.searchParams.has('workspace')){const target=new URL('/demo',url);target.search=url.search;return Response.redirect(target.href,302);}
+ const portalGate=await portalPageGate(request,env);if(portalGate)return portalGate;
  const admin=path==='/admin'||path==='/admin/'||path==='/admin/index.html';
  if(admin){const gate=await adminPageGate(request,env);if(gate)return gate;}
- const asset=assets[admin?'/admin/index.html':path==='/'?'/index.html':['/demo','/demo/','/demo/aui'].includes(path)?'/demo.html':path];
+ const asset=assets[admin?'/admin/index.html':path==='/'?'/index.html':path==='/portal'?'/portal.html':path==='/portal/aui'?'/planner.html':path];
  if(!asset)return new Response('Not found',{status:404});
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
 
- const headers={'Content-Type':asset.mime,'ETag':asset.etag,'Cache-Control':asset.immutable?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff','Content-Length':String(asset.size),...(admin?privateHeaders:{})};
+ const headers={'Content-Type':asset.mime,'ETag':asset.etag,'Cache-Control':asset.immutable?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff','Content-Length':String(asset.size),...((admin||path==='/portal/aui')?privateHeaders:{})};
  const validators=(request.headers.get('If-None-Match')||'').split(',').map(value=>value.trim().replace(/^W\\//,''));
  if(validators.includes(asset.etag)||validators.includes('*')){delete headers['Content-Length'];return new Response(null,{status:304,headers});}
  if(request.method==='HEAD')return new Response(null,{headers});

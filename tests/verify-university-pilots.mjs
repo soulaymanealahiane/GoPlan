@@ -370,7 +370,7 @@ assert.ok(html.includes('data-study="completed"'));
 assert.ok(html.includes("Language Center semesters still needed"));
 const landing = readFileSync("src/index.html", "utf8");
 assert.match(landing, /<h1>A clear start<br><em>to university/);
-assert.match(landing, /href="\/demo"/);
+assert.match(landing, /href="\/portal"/);
 assert.ok(!landing.includes("Trusted by"), "No invented traction.");
 DB.close();
 console.log(

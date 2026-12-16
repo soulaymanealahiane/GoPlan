@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { localDatabase } from "./server/local-db.mjs";
 import { handleApi } from "./server/api.mjs";
-import { demoPageGate } from "./server/demo-access.mjs";
+import { portalPageGate } from "./server/portal-access.mjs";
 try {
   process.loadEnvFile(path.resolve(import.meta.dirname, ".env"));
 } catch (e) {
@@ -70,24 +70,27 @@ http
         res.writeHead(result.status, Object.fromEntries(result.headers));
         return res.end(await result.text());
       }
-      const demoGate = await demoPageGate(
+      const portalGate = await portalPageGate(
         new Request(url, { headers: req.headers }),
         { ...process.env, DB },
       );
-      if (demoGate) {
-        res.writeHead(demoGate.status, Object.fromEntries(demoGate.headers));
-        return res.end(await demoGate.text());
+      if (portalGate) {
+        res.writeHead(
+          portalGate.status,
+          Object.fromEntries(portalGate.headers),
+        );
+        return res.end(await portalGate.text());
       }
       const rel = decodeURIComponent(url.pathname),
         file = path.resolve(
           root,
           "." +
-            (rel === "/" && url.searchParams.has("workspace")
-              ? "/demo.html"
-              : rel === "/"
-                ? "/index.html"
-                : ["/demo", "/demo/", "/demo/aui"].includes(rel)
-                  ? "/demo.html"
+            (rel === "/"
+              ? "/index.html"
+              : rel === "/portal"
+                ? "/portal.html"
+                : rel === "/portal/aui"
+                  ? "/planner.html"
                   : rel),
         );
       if (

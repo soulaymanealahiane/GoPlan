@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { localDatabase } from "../server/local-db.mjs";
 import { testSession } from "../tests/session-fixture.mjs";
 import { authEndpoint } from "../server/auth.mjs";
-import { demoPageGate } from "../server/demo-access.mjs";
+import { portalPageGate } from "../server/portal-access.mjs";
 import { handleApi } from "../server/api.mjs";
 import {
   newJourney,
@@ -30,16 +30,16 @@ const base = "https://planwithgoplan.com",
     SUPABASE_URL: "https://fixture.supabase.co",
     SUPABASE_PUBLISHABLE_KEY: "fixture",
   };
-for (const path of ["/demo", "/demo/", "/demo/aui", "/demo.html"]) {
-  const r = await demoPageGate(new Request(base + path), env);
+for (const path of ["/portal/aui"]) {
+  const r = await portalPageGate(new Request(base + path), env);
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get("Location"), "/signin.html?mode=signup");
+  assert.equal(r.headers.get("Location"), "/signin.html?university=aui");
   assert.equal(
-    await demoPageGate(new Request(base + path, { headers: session }), env),
+    await portalPageGate(new Request(base + path, { headers: session }), env),
     null,
   );
 }
-assert.equal(await demoPageGate(new Request(base + "/"), env), null);
+assert.equal(await portalPageGate(new Request(base + "/"), env), null);
 let calls = 0;
 for (const email of ["synthetic@gmail.com", "synthetic@aui.ma"]) {
   const r = await authEndpoint(

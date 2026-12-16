@@ -22,7 +22,14 @@ export const TRAFFIC_EVENTS = [
   "package_change",
 ];
 const TALK = TRAFFIC_EVENTS.slice(0, 7),
-  PAGES = new Set(["/", "/demo", "/signin.html", "/privacy.html"]);
+  PAGES = new Set([
+    "/",
+    "/demo",
+    "/portal",
+    "/portal/aui",
+    "/signin.html",
+    "/privacy.html",
+  ]);
 const SOURCES = new Set(["direct", "search", "social", "referral", "campaign"]),
   DEVICES = new Set(["desktop", "mobile", "tablet"]);
 const json = (body, status = 200) =>
@@ -213,6 +220,8 @@ export async function websiteTrafficEndpoint(request, env, options = {}) {
             "/",
             "/index.html",
             "/site-home.html",
+            "/portal",
+            "/portal/aui",
             "/demo",
             "/demo/",
             "/demo/aui",

@@ -118,11 +118,14 @@ function done() {
     "code",
   ])
     $(id).value = "";
-  location.replace(
-    new URLSearchParams(location.search).get("next") === "admin"
+  const next = new URLSearchParams(location.search).get("next");
+  const target =
+    next === "admin"
       ? "/admin"
-      : "/demo",
-  );
+      : next === "/portal/aui" || next?.startsWith("/portal/aui?")
+        ? next
+        : "/portal/aui";
+  location.replace(target);
 }
 
 function begin(nextMode) {

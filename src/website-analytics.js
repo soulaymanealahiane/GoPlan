@@ -7,6 +7,9 @@ const paths = {
   "/": "/",
   "/index.html": "/",
   "/site-home.html": "/",
+  "/portal": "/portal",
+  "/portal/": "/portal",
+  "/portal/aui": "/portal/aui",
   "/demo": "/demo",
   "/demo/": "/demo",
   "/demo/aui": "/demo",
@@ -295,7 +298,7 @@ if (supported) {
         if (url.protocol === "mailto:") event("email_click");
         else if (
           url.origin === location.origin &&
-          paths[url.pathname] === "/demo"
+          ["/demo", "/portal", "/portal/aui"].includes(paths[url.pathname])
         )
           event("demo_click");
       } catch {}
