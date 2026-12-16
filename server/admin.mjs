@@ -199,7 +199,9 @@ export async function adminEndpoint(request, env, options = {}) {
     if (url.pathname === "/api/admin/analytics" && request.method === "GET")
       return json(await analyticsSnapshot(env, url.searchParams.get("days")));
     if (url.pathname === "/api/admin/students" && request.method === "GET")
-      return json(await studentDirectory(env));
+      return json(
+        await studentDirectory(env, url.searchParams.get("cursor") || ""),
+      );
     if (url.pathname === "/api/admin/export" && request.method === "GET") {
       const result = analyticsExport(
         await analyticsSnapshot(env, url.searchParams.get("days")),

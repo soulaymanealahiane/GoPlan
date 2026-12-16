@@ -7,6 +7,12 @@ import { accountIdentity } from "./auth.mjs";
 import { validateSavedWorkspace } from "../src/guidance.js";
 import { hash } from "./feedback.mjs";
 import { privateHeaders } from "./admin-auth.mjs";
+import DATA from "../src/academic-data.js";
+import {
+  degreePolicy,
+  normalizeDegreeSelection,
+} from "../src/degree-policy.js";
+import { selectedMinor } from "../src/minors.js";
 import { purgeTestArchives } from "./test-reset.mjs";
 const uuid = (s) =>
   typeof s === "string" &&
@@ -380,28 +386,111 @@ export async function accountEndpoint(request, env) {
     );
   }
 }
-export async function studentDirectory(env) {
+function studentAcademicPath(row) {
+  const empty = {
+    status: row.invalid_state
+      ? "Plan unavailable"
+      : row.workspace_id
+        ? "No direction chosen"
+        : "No roadmap yet",
+    degree: null,
+    major: null,
+    programId: null,
+    minor: null,
+    focusLabel: null,
+    focuses: [],
+    minorApplicable: false,
+    updatedAt: row.workspace_updated_at || null,
+  };
+  const raw = JSON.parse(row.academic_profile);
+  const program = DATA.programs.find((program) => program.id === raw.program);
+  if (!program)
+    return {
+      ...empty,
+      ...(row.academic_path ? { status: "Degree unavailable" } : {}),
+    };
+  const profile = normalizeDegreeSelection(raw);
+  const policy = degreePolicy(program);
+  const parts = program.name.split(" in ");
+  const tracks = [profile.track, profile.secondTrack].filter(Boolean);
+  return {
+    status:
+      row.academic_path === "$.plan.profile"
+        ? "Saved roadmap"
+        : "Building roadmap",
+    degree: parts[0],
+    major:
+      parts.slice(1).join(" in ") ||
+      program.name.replace(/^(Bachelor|Master) of /, ""),
+    programId: program.id,
+    minor: selectedMinor(profile)?.name || null,
+    minorApplicable:
+      policy.minorMode !== "none" &&
+      !(program.id === "BBA" && profile.secondTrack),
+    focusLabel: policy.maxTracks ? policy.trackLabel : null,
+    focuses: tracks
+      .map((id) => program.tracks.find((track) => track.id === id)?.name)
+      .filter(Boolean),
+    updatedAt: row.workspace_updated_at || null,
+  };
+}
+export async function studentDirectory(env, cursor = "") {
+  const match = cursor
+    ? /^(\d{1,16}):([A-Za-z0-9_-]{1,128})$/.exec(cursor)
+    : null;
+  if (cursor && (!match || !Number.isSafeInteger(Number(match[1]))))
+    fail("Invalid student list cursor.");
+  const before = match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
+  const beforeId = match?.[2] || "";
+  const limit = 100;
   const rows = (
     await env.DB.prepare(
-      "SELECT p.id,p.first_name,p.last_name,p.email,p.created_at,p.last_seen_at,(SELECT a.id FROM test_reset_archives a WHERE a.user_id=p.id AND a.restored_at IS NULL ORDER BY a.created_at DESC LIMIT 1) AS reset_id FROM student_profiles p ORDER BY p.last_seen_at DESC LIMIT 200",
-    ).all()
+      `WITH selected AS (
+      SELECT p.id,p.first_name,p.last_name,p.email,p.created_at,p.last_seen_at,
+        w.id AS workspace_id,w.updated_at AS workspace_updated_at,
+        CASE WHEN json_valid(w.state) THEN w.state ELSE '{}' END AS state,
+        CASE WHEN w.id IS NOT NULL AND NOT json_valid(w.state) THEN 1 ELSE 0 END AS invalid_state,
+        (SELECT a.id FROM test_reset_archives a WHERE a.user_id=p.id AND a.restored_at IS NULL ORDER BY a.created_at DESC LIMIT 1) AS reset_id
+      FROM student_profiles p LEFT JOIN student_workspaces w ON w.user_id=p.id AND w.id=COALESCE(
+        (SELECT id FROM student_workspaces WHERE user_id=p.id AND id=p.active_workspace_id),
+        (SELECT id FROM student_workspaces WHERE user_id=p.id ORDER BY updated_at DESC,id DESC LIMIT 1)
+      )
+      WHERE p.created_at < ? OR (p.created_at = ? AND p.id < ?)
+      ORDER BY p.created_at DESC,p.id DESC LIMIT ?
+    ), choices AS (
+      SELECT *,CASE WHEN json_type(state,'$.plan.profile')='object' THEN '$.plan.profile'
+        WHEN json_extract(state,'$.journey.programChosen')=1 THEN '$.journey.profile' END AS academic_path
+      FROM selected
+    ) SELECT id,first_name,last_name,email,created_at,last_seen_at,reset_id,workspace_id,workspace_updated_at,invalid_state,academic_path,
+      json_object('program',json_extract(state,academic_path||'.program'),
+        'track',json_extract(state,academic_path||'.track'),
+        'secondTrack',json_extract(state,academic_path||'.secondTrack'),
+        'minor',json_extract(state,academic_path||'.minor')) AS academic_profile
+      FROM choices ORDER BY created_at DESC,id DESC`,
+    )
+      .bind(before, before, beforeId, limit + 1)
+      .all()
   ).results;
   const total = (
     await env.DB.prepare(
       "SELECT COUNT(*) AS count FROM student_profiles",
     ).first()
   ).count;
+  const page = rows.slice(0, limit);
+  const last = page.at(-1);
   return {
-    students: rows.map((r) => ({
-      id: r.id,
-      firstName: r.first_name,
-      lastName: r.last_name,
-      email: r.email,
-      createdAt: r.created_at,
-      lastSeenAt: r.last_seen_at,
-      lastResetId: r.reset_id || null,
+    students: page.map((row) => ({
+      id: row.id,
+      firstName: row.first_name,
+      lastName: row.last_name,
+      email: row.email,
+      createdAt: row.created_at,
+      lastSeenAt: row.last_seen_at,
+      lastResetId: row.reset_id || null,
+      academicPath: studentAcademicPath(row),
     })),
     total,
-    limit: 200,
+    limit,
+    nextCursor: rows.length > limit ? last.created_at + ":" + last.id : null,
   };
 }

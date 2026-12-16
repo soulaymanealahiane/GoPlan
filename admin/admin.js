@@ -24,6 +24,7 @@ let snapshot,
   students = [],
   studentsTotal = 0,
   studentsLoaded = false,
+  studentLoad = 0,
   testResetStudent = null,
   testResetRequest = "";
 const el = (tag, text, cls) => {
@@ -209,7 +210,7 @@ function render() {
   if (!stages.size) {
     const tr = el("tr"),
       td = el("td", "No adviser activity recorded.");
-    td.colSpan = 5;
+    td.colSpan = 10;
     tr.append(td);
     $("stages").append(tr);
   }
@@ -377,13 +378,25 @@ refresh();
 async function loadStudents() {
   $("student-error").hidden = true;
   $("student-count").textContent = "Loading profiles…";
+  const version = ++studentLoad;
   try {
-    const data = await api("students");
-    students = data.students;
-    studentsTotal = data.total;
+    let cursor = "";
+    const loaded = new Map();
+    do {
+      const data = await api(
+        "students" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+      );
+      if (version !== studentLoad) return;
+      for (const student of data.students)
+        loaded.set(student.id || student.email, student);
+      students = [...loaded.values()];
+      studentsTotal = data.total;
+      cursor = data.nextCursor || "";
+      renderStudents();
+    } while (cursor);
     studentsLoaded = true;
-    renderStudents();
   } catch (e) {
+    if (version !== studentLoad) return;
     $("student-error").textContent = e.message;
     $("student-error").hidden = false;
     $("student-count").textContent = "Profiles could not be refreshed.";
@@ -392,14 +405,24 @@ async function loadStudents() {
 function renderStudents() {
   const q = $("student-search").value.trim().toLowerCase(),
     rows = students.filter((s) =>
-      (s.firstName + " " + s.lastName + " " + s.email)
+      [
+        s.firstName,
+        s.lastName,
+        s.email,
+        s.academicPath?.degree,
+        s.academicPath?.major,
+        s.academicPath?.minor,
+        s.academicPath?.focusLabel,
+        ...(s.academicPath?.focuses || []),
+      ]
+        .join(" ")
         .toLowerCase()
         .includes(q),
     );
   $("student-count").textContent = q
     ? rows.length + " matches in " + students.length + " loaded profiles"
     : studentsTotal > students.length
-      ? "Showing latest " +
+      ? "Showing " +
         students.length +
         " of " +
         fmt(studentsTotal) +
@@ -408,9 +431,24 @@ function renderStudents() {
   $("student-rows").replaceChildren(
     ...rows.map((s) => {
       const tr = el("tr");
+      const path = s.academicPath;
       [
         s.firstName + " " + s.lastName,
         s.email,
+        path?.degree || "—",
+        path?.major ? path.major + " (" + path.programId + ")" : "—",
+        path?.minor ||
+          (path?.minorApplicable
+            ? "Not chosen"
+            : path?.programId
+              ? "Not applicable"
+              : "—"),
+        path?.focusLabel
+          ? path.focusLabel + ": " + (path.focuses?.join(" + ") || "Not chosen")
+          : path?.programId
+            ? "Not applicable"
+            : "—",
+        path?.status || "No roadmap yet",
         new Date(s.createdAt).toLocaleDateString(),
         new Date(s.lastSeenAt).toLocaleString(),
       ].forEach((v) => tr.append(el("td", v)));
@@ -455,7 +493,7 @@ function renderStudents() {
   if (!rows.length) {
     const tr = el("tr"),
       td = el("td", "No profiles match.");
-    td.colSpan = 5;
+    td.colSpan = 10;
     tr.append(td);
     $("student-rows").append(tr);
   }

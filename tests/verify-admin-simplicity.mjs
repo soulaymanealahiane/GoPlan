@@ -122,7 +122,8 @@ const document = {
 };
 const calls = [];
 let roster = { mode: "demo", universityId: "", count: 0 },
-  failRoster = false;
+  failRoster = false,
+  studentPaging = false;
 const analytics = {
   enabled: true,
   days: 1,
@@ -189,14 +190,48 @@ const fetch = async (path, options = {}) => {
   if (path.startsWith("/api/admin/analytics")) return Response.json(analytics);
   if (path === "/api/admin/reports")
     return Response.json({ reports: [report] });
+  if (path.startsWith("/api/admin/students?cursor="))
+    return Response.json({
+      total: 3,
+      students: [
+        {
+          id: "second",
+          firstName: "Another",
+          lastName: "Student",
+          email: "second@example.invalid",
+          createdAt: 1,
+          lastSeenAt: 1,
+        },
+        {
+          id: "third",
+          firstName: "Third",
+          lastName: "Student",
+          email: "third@example.invalid",
+          createdAt: 1,
+          lastSeenAt: 1,
+        },
+      ],
+      nextCursor: null,
+    });
   if (path === "/api/admin/students")
     return Response.json({
       total: 3,
+      nextCursor: studentPaging ? "page-two" : null,
       students: [
         {
           firstName: "Demo",
           lastName: "Student",
           email: "student@example.invalid",
+          academicPath: {
+            degree: "Bachelor of Business Administration",
+            major: "Business Administration",
+            programId: "BBA",
+            minor: "Mathematics",
+            minorApplicable: true,
+            focusLabel: "Concentration",
+            focuses: ["Finance"],
+            status: "Saved roadmap",
+          },
           createdAt: Date.parse("2026-10-17"),
           lastSeenAt: Date.parse("2026-10-18"),
         },
@@ -281,12 +316,24 @@ assert.ok(!nodes.insights.textContent.includes("report"));
 assert.ok(nodes.insights.textContent.includes("1 request failed."));
 
 await tab("students");
+assert.equal(
+  nodes["student-error"].hidden,
+  true,
+  nodes["student-error"].textContent,
+);
 assert.equal(nodes["period-control"].hidden, true);
 assert.equal(nodes.status.hidden, true);
 assert.equal(
   nodes["student-count"].textContent,
-  "Showing latest 1 of 3 registered profiles",
+  "Showing 1 of 3 registered profiles",
 );
+assert.ok(nodes["student-rows"].textContent.includes("Concentration: Finance"));
+assert.ok(nodes["student-rows"].textContent.includes("Mathematics"));
+assert.equal(nodes["student-rows"].children[0].children.length, 10);
+nodes["student-search"].value = "finance";
+nodes["student-search"].oninput();
+assert.equal(nodes["student-rows"].children.length, 1);
+nodes["student-search"].value = "";
 const oldStudentCalls = calls.filter(
   (c) => c.path === "/api/admin/students",
 ).length;
@@ -302,6 +349,14 @@ assert.equal(
   "0 matches in 1 loaded profiles",
 );
 
+nodes["student-search"].value = "";
+studentPaging = true;
+await nodes.refresh.onclick();
+assert.equal(nodes["student-count"].textContent, "3 registered profiles");
+assert.equal(nodes["student-rows"].children.length, 3);
+assert.ok(
+  calls.some((call) => call.path === "/api/admin/students?cursor=page-two"),
+);
 await tab("pilots");
 assert.equal(
   nodes["pilot-status"].textContent,
